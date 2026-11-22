@@ -1,147 +1,372 @@
 /* ============================================================
-   sidebar.css  — styles for the left navigation sidebar
+   sidebar.css — Persistent Admin Sidebar Styles
    ============================================================ */
 
-/* ── Sidebar container ── */
+:root {
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 64px;
+}
+
+/* ── Mobile Top Header (<= 768px) ────────────────────────── */
+.mobile-topbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 80;
+  }
+
+  .mobile-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 700;
+    font-family: 'Fraunces', serif;
+    font-size: var(--text-lg);
+    color: var(--color-accent);
+  }
+}
+
+/* ── Mobile Backdrop Drawer ──────────────────────────────── */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 95;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+@media (max-width: 768px) {
+  .sidebar-backdrop {
+    display: block;
+  }
+  .sidebar-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ── Sidebar Container ───────────────────────────────────── */
 .sidebar {
   width: var(--sidebar-width);
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
-  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   position: fixed;
-  top: 0; left: 0;
+  top: 0;
+  left: 0;
   height: 100vh;
   z-index: 100;
-  transition: width var(--transition), transform var(--transition);
-  /* Both axes locked — prevents any child from opening a scroll channel */
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   overflow-x: hidden;
   overflow-y: hidden;
+  user-select: none;
 }
 
-/* ── Collapsed state — class toggled by sidebar.js ── */
+/* Pushes .main-content cleanly on desktop */
+.main-content {
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Collapsed state on desktop (64px) */
 .sidebar.collapsed {
-  width: 56px;
+  width: var(--sidebar-collapsed-width);
+  overflow-x: hidden;
 }
 
-/*
- * .nav-label wraps every text label in the sidebar (HTML).
- * When the sidebar is collapsed, hide them with display:none.
- * This is reliable because the labels live in their own <span>,
- * completely separate from the emoji icon — no partial letters
- * can appear, and no overflow is caused during the transition.
- */
-.sidebar.collapsed .nav-label {
-  display: none;
-}
-
-/* Shift main content to match collapsed width */
 .sidebar.collapsed ~ .main-content {
-  margin-left: 56px;
+  margin-left: var(--sidebar-collapsed-width);
 }
 
-/* ── Header ── */
+/* ── Sidebar Header ──────────────────────────────────────── */
 .sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem;
+  padding: 0 var(--space-4);
+  height: 64px;
   border-bottom: 1px solid var(--color-border);
-  overflow: hidden;   /* clip logo text that extends past 56 px */
   flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
   white-space: nowrap;
-}
-
-/* When collapsed: centre the logo emoji, hide toggle button's gap */
-.sidebar.collapsed .sidebar-header {
-  justify-content: center;
-}
-
-/* Keep the toggle button on the right only when expanded */
-.sidebar.collapsed #sidebarToggle {
-  display: none;
 }
 
 .logo {
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  font-family: 'Fraunces', serif;
+  font-size: 1.15rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-accent);
   overflow: hidden;
+  letter-spacing: -0.01em;
 }
 
-/* ── Nav links ── */
+.logo-icon {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+/* ── Hamburger Toggle Button (Always 3 horizontal lines) ─── */
+.sidebar-toggle {
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  flex-shrink: 0;
+}
+
+.sidebar-toggle:hover {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-accent);
+}
+
+.hamburger-box {
+  width: 18px;
+  height: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hamburger-line {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  border-radius: 1px;
+}
+
+/* ── Sidebar Navigation ──────────────────────────────────── */
 .sidebar-nav {
   flex: 1;
-  padding: 1rem 0;
-  /* Allow vertical scroll if many items; never allow horizontal */
-  overflow-y: auto;
+  padding: var(--space-3) 0;
   overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
+.nav-items-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+}
+
+/* Links */
 .nav-link {
   display: flex;
   align-items: center;
-  gap: .75rem;
-  padding: .7rem 1rem;
+  gap: var(--space-3);
+  padding: 10px 14px;
   color: var(--color-text);
   text-decoration: none;
-  font-size: .95rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-radius: var(--radius);
   border-left: 3px solid transparent;
   white-space: nowrap;
   overflow: hidden;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+  position: relative;
 }
 
-/* Centre icons when collapsed */
-.sidebar.collapsed .nav-link {
-  justify-content: center;
-  padding: .7rem 0;
-  gap: 0;
+.nav-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: color var(--transition);
 }
 
 .nav-link:hover {
   background: var(--color-bg);
-  border-left-color: var(--color-primary);
+  color: var(--color-accent);
+}
+
+.nav-link:hover .nav-icon {
+  color: var(--color-accent);
 }
 
 .nav-link.active {
-  background: var(--color-bg);
-  border-left-color: var(--color-primary);
-  color: var(--color-primary);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  border-left-color: var(--color-accent);
   font-weight: 600;
 }
 
-/* ── Footer ── */
+.nav-link.active .nav-icon {
+  color: var(--color-accent);
+}
+
+/* ── Sidebar Footer ──────────────────────────────────────── */
 .sidebar-footer {
   display: flex;
-  align-items: center;
-  gap: .5rem;
-  padding: 1rem;
-  border-top: 1px solid var(--color-border);
-  overflow: hidden;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* Centre footer buttons when collapsed */
-.sidebar.collapsed .sidebar-footer {
-  justify-content: center;
   flex-direction: column;
-  gap: .75rem;
-  padding: .75rem 0;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
 }
 
-/* ── Mobile: hide sidebar off-screen, overlay when open ── */
+.footer-theme {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition), color var(--transition);
+}
+
+.logout-btn:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.logout-btn .nav-icon {
+  color: currentColor;
+}
+
+/* ── COLLAPSED SIDEBAR RULES (width: 64px) ───────────────── */
+/* Hide all text labels */
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .logo .nav-label {
+  display: none !important;
+}
+
+/* Center toggle button in header, hide logo */
+.sidebar.collapsed .sidebar-header {
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  overflow-x: hidden;
+}
+
+.sidebar.collapsed .logo {
+  display: none !important;
+}
+
+.sidebar.collapsed #sidebarToggle {
+  display: flex !important;
+  margin: 0 auto !important;
+}
+
+/* Center nav icons */
+.sidebar.collapsed .nav-items-wrapper {
+  padding: 0 var(--space-1);
+  align-items: center;
+}
+
+.sidebar.collapsed .nav-link {
+  justify-content: center;
+  padding: 12px 0;
+  width: 44px;
+  margin: 0 auto;
+  border-left: none;
+  gap: 0;
+}
+
+.sidebar.collapsed .nav-link.active {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+/* Stack footer cleanly in column */
+.sidebar.collapsed .sidebar-footer {
+  padding: 12px 0 !important;
+  align-items: center !important;
+  gap: 12px !important;
+  overflow-x: hidden;
+}
+
+.sidebar.collapsed .footer-theme {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 44px;
+  margin: 0 auto !important;
+}
+
+.sidebar.collapsed .logout-btn {
+  width: 44px !important;
+  height: 40px !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  gap: 0;
+}
+
+/* ── Mobile Drawer Overrides ─────────────────────────────── */
 @media (max-width: 768px) {
   .sidebar {
+    width: var(--sidebar-width) !important;
     transform: translateX(-100%);
+    box-shadow: none;
   }
+
   .sidebar.mobile-open {
     transform: translateX(0);
-    width: var(--sidebar-width);
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.15);
   }
+
+  .sidebar.collapsed ~ .main-content,
   .main-content {
     margin-left: 0 !important;
+  }
+}
+
+/* ── Prefers-Reduced-Motion ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .main-content,
+  .nav-link,
+  .sidebar-backdrop {
+    transition: none !important;
   }
 }

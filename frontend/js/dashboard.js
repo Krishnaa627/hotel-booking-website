@@ -2,7 +2,7 @@
  * dashboard.js — Admin Dashboard
  *
  * Fetches GET /api/admin/stats and renders:
- *   - 4 stat cards (total bookings, revenue, available rooms, today's check-ins)
+ *   - 4 stat cards (total bookings, revenue, available rooms, confirmed stays)
  *   - A table of the 5 latest reservations
  */
 
@@ -10,9 +10,11 @@
 
   /* ── Helpers ─────────────────────────────────────────────── */
 
-  /** Format a number as Indian Rupees */
+  /** Format a number as Indian Rupees (e.g. ₹66,482) */
   function rupees(n) {
-    return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    const num = Number(n);
+    if (isNaN(num)) return '₹0';
+    return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
   }
 
   /** Format an ISO date string to "22 Nov 2026" */
@@ -57,12 +59,16 @@
   /* ── Render real data ────────────────────────────────────── */
 
   function renderStats(section, stats) {
+    // Exact field names from /api/admin/stats: "revenue", "total_bookings", "available_rooms"
+    const revenueVal = stats.revenue ?? stats.total_revenue ?? 0;
+    const confirmedVal = stats.confirmed_bookings ?? stats.confirmed_stays ?? stats.confirmed ?? 0;
+
     // Build stat cards
     const cards = [
-      { icon: '📋', label: 'Total Bookings',    value: stats.total_bookings },
-      { icon: '💰', label: 'Total Revenue',      value: rupees(stats.total_revenue) },
-      { icon: '🛏️', label: 'Available Rooms',   value: stats.available_rooms },
-      { icon: '✅', label: 'Confirmed Stays',    value: stats.confirmed_bookings ?? '—' },
+      { icon: '📋', label: 'Total Bookings',  value: stats.total_bookings ?? 0 },
+      { icon: '💰', label: 'Total Revenue',   value: rupees(revenueVal) },
+      { icon: '🛏️', label: 'Available Rooms', value: stats.available_rooms ?? 0 },
+      { icon: '✅', label: 'Confirmed Stays',  value: confirmedVal },
     ];
 
     const cardsHtml = cards.map(c => `
@@ -136,14 +142,32 @@
     renderSkeleton(section);
 
     try {
-      const res = await api.get('/api/admin/stats');
-      renderStats(section, res.data);
+      // Fetch stats and confirmed reservations in parallel to display accurate confirmed stays count
+      const [statsRes, confRes] = await Promise.all([
+        api.get('/api/admin/stats'),
+        api.get('/api/reservations?status=confirmed').catch(() => null)
+      ]);
+
+      const stats = statsRes.data || {};
+
+      // Match / calculate confirmed stays count
+      if (stats.confirmed_bookings === undefined && stats.confirmed_stays === undefined) {
+        if (confRes && Array.isArray(confRes.data)) {
+          stats.confirmed_bookings = confRes.data.length;
+        } else if (Array.isArray(stats.latest_reservations)) {
+          stats.confirmed_bookings = stats.latest_reservations.filter(r => r.status === 'confirmed').length;
+        } else {
+          stats.confirmed_bookings = 0;
+        }
+      }
+
+      renderStats(section, stats);
     } catch (err) {
       renderError(section, err.message);
     }
   }
 
-  // Expose so the retry button can call it
+  // Expose so retry button can call it
   window.loadDashboard = loadDashboard;
 
   /* ── Wire to router: reload data whenever dashboard is shown */

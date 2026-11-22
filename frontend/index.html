@@ -15,21 +15,25 @@
   <!-- ── Sidebar ──────────────────────────────────────────── -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <span class="logo">🏨 Hotel Grand</span>
+      <!-- Logo: icon always visible, text label hidden when collapsed -->
+      <span class="logo">🏨 <span class="nav-label">Hotel Grand</span></span>
       <button id="sidebarToggle" title="Toggle sidebar">☰</button>
     </div>
 
     <nav class="sidebar-nav">
-      <a href="#dashboard"  class="nav-link active" data-page="dashboard">🏠 Dashboard</a>
-      <a href="#rooms"      class="nav-link"         data-page="rooms">🛏️ Rooms</a>
-      <a href="#customers"  class="nav-link"         data-page="customers">👥 Customers</a>
-      <a href="#bookings"   class="nav-link"         data-page="bookings">📋 Bookings</a>
-      <a href="#payments"   class="nav-link"         data-page="payments">💳 Payments</a>
+      <!-- Each link: emoji icon + <span class="nav-label"> for the text -->
+      <a href="#dashboard"  class="nav-link active" data-page="dashboard">🏠 <span class="nav-label">Dashboard</span></a>
+      <a href="#rooms"      class="nav-link"         data-page="rooms">🛏️ <span class="nav-label">Rooms</span></a>
+      <a href="#customers"  class="nav-link"         data-page="customers">👥 <span class="nav-label">Customers</span></a>
+      <a href="#bookings"   class="nav-link"         data-page="bookings">📋 <span class="nav-label">Bookings</span></a>
+      <a href="#payments"   class="nav-link"         data-page="payments">💳 <span class="nav-label">Payments</span></a>
     </nav>
 
     <div class="sidebar-footer">
+      <!-- themeToggle has no text label — icon only -->
       <button id="themeToggle" class="btn-icon" title="Toggle dark/light mode">🌙</button>
-      <button id="logoutBtn"   class="btn-icon" title="Logout">🚪 Logout</button>
+      <!-- logoutBtn label is wrapped so it hides on collapse -->
+      <button id="logoutBtn"   class="btn-icon" title="Logout">🚪 <span class="nav-label">Logout</span></button>
     </div>
   </aside>
 

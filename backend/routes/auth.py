@@ -1,64 +1,86 @@
-from flask import Blueprint, jsonify, request, session
-from db import query, execute
-import hashlib
+from flask import Blueprint, request, session
+from werkzeug.security import check_password_hash
+from db import query
+from helpers import success_response, error_response, generate_token, admin_required, get_current_admin
 
 auth_bp = Blueprint("auth", __name__)
 
-def hash_password(password):
-    """Simple SHA-256 hash. Use bcrypt in production."""
-    return hashlib.sha256(password.encode()).hexdigest()
-
-# POST /api/auth/register  — create an admin user
-@auth_bp.route("/api/auth/register", methods=["POST"])
-def register():
-    data = request.get_json()
-    # Check if username already exists
-    existing = query("SELECT id FROM users WHERE username=%s", (data["username"],), fetchone=True)
-    if existing:
-        return jsonify({"error": "Username already taken"}), 409
-
-    new_id = execute(
-        "INSERT INTO users (username, password_hash, role) VALUES (%s, %s, %s)",
-        (data["username"], hash_password(data["password"]), data.get("role", "staff"))
-    )
-    return jsonify({"message": "User created", "id": new_id}), 201
-
-# POST /api/auth/login  — log in
+# POST /api/auth/login — Admin login
 @auth_bp.route("/api/auth/login", methods=["POST"])
 def login():
-    data = request.get_json()
-    user = query(
-        "SELECT * FROM users WHERE username=%s AND password_hash=%s",
-        (data["username"], hash_password(data["password"])),
-        fetchone=True
-    )
-    if not user:
-        return jsonify({"error": "Invalid username or password"}), 401
+    data = request.get_json() or {}
+    username = data.get("username", "").strip()
+    password = data.get("password", "")
 
-    # Save user info in the server session
-    session["user_id"]   = user["id"]
-    session["username"]  = user["username"]
-    session["role"]      = user["role"]
+    if not username or not password:
+        return error_response("Username and password are required", 400)
 
-    return jsonify({
-        "message":  "Logged in",
-        "username": user["username"],
-        "role":     user["role"],
-    })
+    # Query the admins table
+    admin = query("SELECT * FROM admins WHERE username = %s", (username,), fetchone=True)
+    if not admin or not check_password_hash(admin["password_hash"], password):
+        return error_response("Invalid username or password", 401)
 
-# POST /api/auth/logout  — log out
+    # Set session cookie and generate signed Bearer token
+    session["admin_id"] = admin["id"]
+    session["username"] = admin["username"]
+    token = generate_token(admin["id"], admin["username"])
+
+    return success_response({
+        "token": token,
+        "admin": {
+            "id": admin["id"],
+            "username": admin["username"]
+        },
+        "message": "Logged in successfully"
+    }, 200)
+
+# POST /api/auth/logout — Admin logout
 @auth_bp.route("/api/auth/logout", methods=["POST"])
 def logout():
     session.clear()
-    return jsonify({"message": "Logged out"})
+    return success_response({"message": "Logged out successfully"}, 200)
 
-# GET /api/auth/me  — who is currently logged in?
+# GET /api/auth/me — Return current logged-in admin
 @auth_bp.route("/api/auth/me", methods=["GET"])
 def me():
-    if "user_id" not in session:
-        return jsonify({"error": "Not logged in"}), 401
-    return jsonify({
-        "user_id":  session["user_id"],
-        "username": session["username"],
-        "role":     session["role"],
-    })
+    admin = get_current_admin()
+    if not admin:
+        return error_response("Not authenticated", 401)
+    return success_response({"id": admin["id"], "username": admin["username"]}, 200)
+
+# GET /api/admin/stats — Dashboard summary metrics
+@auth_bp.route("/api/admin/stats", methods=["GET"])
+@admin_required
+def admin_stats():
+    # 1. Total bookings count
+    res_count = query("SELECT COUNT(*) AS total FROM reservations", fetchone=True)
+    total_bookings = res_count["total"] if res_count else 0
+
+    # 2. Revenue: sum of paid payments
+    rev_row = query("SELECT COALESCE(SUM(amount), 0) AS total_revenue FROM payments WHERE status = 'paid'", fetchone=True)
+    revenue = float(rev_row["total_revenue"]) if rev_row else 0.0
+
+    # 3. Available rooms count
+    rooms_row = query("SELECT COUNT(*) AS available_count FROM rooms WHERE status = 'available'", fetchone=True)
+    available_rooms = rooms_row["available_count"] if rooms_row else 0
+
+    # 4. 5 latest reservations joined with customer name and room number
+    latest_sql = """
+        SELECT r.id, r.booking_code, r.check_in, r.check_out, r.guests,
+               r.total_amount, r.status, r.created_at,
+               c.full_name AS customer_name, c.email AS customer_email,
+               rm.room_number, rm.type AS room_type
+        FROM reservations r
+        JOIN customers c ON r.customer_id = c.id
+        JOIN rooms rm ON r.room_id = rm.id
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT 5
+    """
+    latest_reservations = query(latest_sql)
+
+    return success_response({
+        "total_bookings": total_bookings,
+        "revenue": revenue,
+        "available_rooms": available_rooms,
+        "latest_reservations": latest_reservations
+    }, 200)

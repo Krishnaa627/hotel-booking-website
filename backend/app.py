@@ -1,7 +1,9 @@
-from flask import Flask
+import os
+from flask import Flask, request, abort
 from flask_cors import CORS
+from helpers import CustomJSONProvider, error_response
 
-# Import all route blueprints
+# Import route blueprints
 from routes.rooms     import rooms_bp
 from routes.customers import customers_bp
 from routes.bookings  import bookings_bp
@@ -14,34 +16,55 @@ def create_app():
     # Serve the frontend/ folder as static files
     app = Flask(
         __name__,
-        static_folder="../frontend",   # where HTML/CSS/JS lives
-        static_url_path=""             # serve from root URL "/"
+        static_folder="../frontend",
+        static_url_path=""
     )
 
     app.secret_key = config.SECRET_KEY
 
-    # Allow requests from any origin during development
-    CORS(app)
+    # Use custom JSON provider to serialize dates and decimals cleanly
+    app.json_provider_class = CustomJSONProvider
+    app.json = CustomJSONProvider(app)
 
-    # Register blueprints (each blueprint owns a group of /api/ routes)
+    # Allow CORS with credentials for local testing
+    CORS(app, supports_credentials=True)
+
+    # Register blueprints (each handles a section of /api/ routes)
     app.register_blueprint(rooms_bp)
     app.register_blueprint(customers_bp)
     app.register_blueprint(bookings_bp)
     app.register_blueprint(payments_bp)
     app.register_blueprint(auth_bp)
 
+    # Standard JSON error responses for API routes
+    @app.errorhandler(404)
+    def handle_not_found(e):
+        if request.path.startswith("/api/"):
+            return error_response("Resource not found", 404)
+        return app.send_static_file("index.html")
+
+    @app.errorhandler(405)
+    def handle_method_not_allowed(e):
+        if request.path.startswith("/api/"):
+            return error_response("Method not allowed", 405)
+        return error_response("Method not allowed", 405)
+
+    @app.errorhandler(500)
+    def handle_server_error(e):
+        return error_response("Internal server error", 500)
+
     # Catch-all: send any non-API URL to index.html
     @app.route("/", defaults={"path": ""})
     @app.route("/<path:path>")
     def serve_frontend(path):
-        # If the path is for an API route, let the blueprint handle it
         if path.startswith("api/"):
-            from flask import abort
             abort(404)
+        # If static file exists, let Flask serve it, otherwise index.html
+        if os.path.exists(os.path.join(app.static_folder, path)) and path:
+            return app.send_static_file(path)
         return app.send_static_file("index.html")
 
     return app
-
 
 if __name__ == "__main__":
     app = create_app()

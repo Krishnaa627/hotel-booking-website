@@ -2,6 +2,7 @@
    sidebar.css  — styles for the left navigation sidebar
    ============================================================ */
 
+/* ── Sidebar container ── */
 .sidebar {
   width: var(--sidebar-width);
   background: var(--color-surface);
@@ -14,19 +15,28 @@
   height: 100vh;
   z-index: 100;
   transition: width var(--transition), transform var(--transition);
-  overflow: hidden;
+  /* Both axes locked — prevents any child from opening a scroll channel */
+  overflow-x: hidden;
+  overflow-y: hidden;
 }
 
-/* ── Collapsed state (toggled by JS) ── */
+/* ── Collapsed state — class toggled by sidebar.js ── */
 .sidebar.collapsed {
-  width: 56px;      /* only icons visible */
+  width: 56px;
 }
-.sidebar.collapsed .sidebar-header span,
-.sidebar.collapsed .nav-link span,
-.sidebar.collapsed .sidebar-footer span {
-  display: none;    /* hide text labels */
+
+/*
+ * .nav-label wraps every text label in the sidebar (HTML).
+ * When the sidebar is collapsed, hide them with display:none.
+ * This is reliable because the labels live in their own <span>,
+ * completely separate from the emoji icon — no partial letters
+ * can appear, and no overflow is caused during the transition.
+ */
+.sidebar.collapsed .nav-label {
+  display: none;
 }
-/* When collapsed, shift main content back */
+
+/* Shift main content to match collapsed width */
 .sidebar.collapsed ~ .main-content {
   margin-left: 56px;
 }
@@ -38,20 +48,37 @@
   justify-content: space-between;
   padding: 1rem;
   border-bottom: 1px solid var(--color-border);
+  overflow: hidden;   /* clip logo text that extends past 56 px */
+  flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* When collapsed: centre the logo emoji, hide toggle button's gap */
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+
+/* Keep the toggle button on the right only when expanded */
+.sidebar.collapsed #sidebarToggle {
+  display: none;
+}
+
 .logo {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--color-primary);
+  overflow: hidden;
 }
 
 /* ── Nav links ── */
 .sidebar-nav {
   flex: 1;
   padding: 1rem 0;
+  /* Allow vertical scroll if many items; never allow horizontal */
   overflow-y: auto;
+  overflow-x: hidden;
 }
+
 .nav-link {
   display: flex;
   align-items: center;
@@ -61,13 +88,23 @@
   text-decoration: none;
   font-size: .95rem;
   border-left: 3px solid transparent;
-  transition: background var(--transition), border-color var(--transition);
   white-space: nowrap;
+  overflow: hidden;
+  transition: background var(--transition), border-color var(--transition);
 }
+
+/* Centre icons when collapsed */
+.sidebar.collapsed .nav-link {
+  justify-content: center;
+  padding: .7rem 0;
+  gap: 0;
+}
+
 .nav-link:hover {
   background: var(--color-bg);
   border-left-color: var(--color-primary);
 }
+
 .nav-link.active {
   background: var(--color-bg);
   border-left-color: var(--color-primary);
@@ -82,6 +119,17 @@
   gap: .5rem;
   padding: 1rem;
   border-top: 1px solid var(--color-border);
+  overflow: hidden;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Centre footer buttons when collapsed */
+.sidebar.collapsed .sidebar-footer {
+  justify-content: center;
+  flex-direction: column;
+  gap: .75rem;
+  padding: .75rem 0;
 }
 
 /* ── Mobile: hide sidebar off-screen, overlay when open ── */

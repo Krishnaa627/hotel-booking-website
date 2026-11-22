@@ -247,7 +247,8 @@
   justify-content: flex-start;
 }
 
-.logout-btn {
+.logout-btn,
+.guest-btn {
   width: 100%;
   display: flex;
   align-items: center;
@@ -261,7 +262,18 @@
   color: var(--color-text-muted);
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
+  box-sizing: border-box;
   transition: background var(--transition), color var(--transition);
+}
+
+.guest-btn:hover {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.guest-btn .nav-icon {
+  color: currentColor;
 }
 
 .logout-btn:hover {
@@ -333,7 +345,8 @@
   margin: 0 auto !important;
 }
 
-.sidebar.collapsed .logout-btn {
+.sidebar.collapsed .logout-btn,
+.sidebar.collapsed .guest-btn {
   width: 44px !important;
   height: 40px !important;
   justify-content: center !important;

@@ -61,49 +61,51 @@
 
       <!-- Modal -->
       <div class="modal-backdrop" id="roomModal" style="display:none">
-        <div class="modal">
+        <div class="modal room-modal">
           <div class="modal-header">
             <h2 id="roomModalTitle">Add Room</h2>
-            <button class="btn btn-ghost" id="closeRoomModal">✕</button>
+            <button type="button" class="btn btn-ghost" id="closeRoomModal" aria-label="Close modal">✕</button>
           </div>
           <form id="roomForm">
             <input type="hidden" id="roomId" />
-            <div class="form-group">
-              <label class="form-label">Room Number *</label>
-              <input class="form-input" id="roomNumber" placeholder="101" required />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Room Number *</label>
+                <input class="form-input" id="roomNumber" placeholder="101" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Type *</label>
+                <select class="form-select" id="roomType" required>
+                  <option value="">— select —</option>
+                  <option>Single</option><option>Double</option>
+                  <option>Deluxe</option><option>Suite</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Price per Night (₹) *</label>
+                <input class="form-input" id="roomPrice" type="number" min="0" step="0.01" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Capacity (guests) *</label>
+                <input class="form-input" id="roomCapacity" type="number" min="1" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-select" id="roomStatus">
+                  <option value="available">Available</option>
+                  <option value="maintenance">Maintenance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Image URL</label>
+                <input class="form-input" id="roomImage" type="url" placeholder="https://…" />
+              </div>
+              <div class="form-group form-col-full">
+                <label class="form-label">Description</label>
+                <textarea class="form-textarea" id="roomDesc" rows="3"></textarea>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label">Type *</label>
-              <select class="form-select" id="roomType" required>
-                <option value="">— select —</option>
-                <option>Single</option><option>Double</option>
-                <option>Deluxe</option><option>Suite</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Price per Night (₹) *</label>
-              <input class="form-input" id="roomPrice" type="number" min="0" step="0.01" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Capacity (guests) *</label>
-              <input class="form-input" id="roomCapacity" type="number" min="1" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Status</label>
-              <select class="form-select" id="roomStatus">
-                <option value="available">Available</option>
-                <option value="maintenance">Maintenance</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Description</label>
-              <textarea class="form-textarea" id="roomDesc" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Image URL</label>
-              <input class="form-input" id="roomImage" type="url" placeholder="https://…" />
-            </div>
-            <div id="roomFormError" class="auth-error" style="display:none"></div>
+            <div id="roomFormError" class="auth-error" style="display:none;margin-top:12px"></div>
             <div class="modal-footer">
               <button type="button" class="btn btn-ghost" id="cancelRoomModal">Cancel</button>
               <button type="submit" class="btn btn-primary" id="roomSubmitBtn">Save Room</button>

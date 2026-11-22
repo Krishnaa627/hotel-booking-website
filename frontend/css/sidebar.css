@@ -1,0 +1,99 @@
+/* ============================================================
+   sidebar.css  — styles for the left navigation sidebar
+   ============================================================ */
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: width var(--transition), transform var(--transition);
+  overflow: hidden;
+}
+
+/* ── Collapsed state (toggled by JS) ── */
+.sidebar.collapsed {
+  width: 56px;      /* only icons visible */
+}
+.sidebar.collapsed .sidebar-header span,
+.sidebar.collapsed .nav-link span,
+.sidebar.collapsed .sidebar-footer span {
+  display: none;    /* hide text labels */
+}
+/* When collapsed, shift main content back */
+.sidebar.collapsed ~ .main-content {
+  margin-left: 56px;
+}
+
+/* ── Header ── */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+.logo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* ── Nav links ── */
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0;
+  overflow-y: auto;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1rem;
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: .95rem;
+  border-left: 3px solid transparent;
+  transition: background var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+.nav-link:hover {
+  background: var(--color-bg);
+  border-left-color: var(--color-primary);
+}
+.nav-link.active {
+  background: var(--color-bg);
+  border-left-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ── Footer ── */
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* ── Mobile: hide sidebar off-screen, overlay when open ── */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    width: var(--sidebar-width);
+  }
+  .main-content {
+    margin-left: 0 !important;
+  }
+}

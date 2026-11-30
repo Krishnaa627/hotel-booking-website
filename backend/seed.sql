@@ -18,7 +18,7 @@ INSERT INTO rooms (room_number, type, price_per_night, capacity, status, descrip
 -- Single rooms (3)
 ('101', 'Single', 999.00,  1, 'available',    'Cozy single room with garden view and complimentary breakfast.',   'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600'),
 ('102', 'Single', 999.00,  1, 'available',    'Quiet single room on ground floor, ideal for solo travellers.',    'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600'),
-('103', 'Single', 999.00,  1, 'maintenance',  'Single room — temporarily under renovation.',                       NULL),
+('103', 'Single', 999.00,  1, 'maintenance',  'Single room - temporarily under renovation.',                       NULL),
 -- Double rooms (3)
 ('201', 'Double', 1799.00, 2, 'available',    'Spacious double room with AC, smart TV and city view.',            'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=600'),
 ('202', 'Double', 1799.00, 2, 'available',    'Double room with king-size bed and work desk.',                    'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?w=600'),
@@ -26,7 +26,7 @@ INSERT INTO rooms (room_number, type, price_per_night, capacity, status, descrip
 -- Deluxe rooms (3)
 ('301', 'Deluxe', 2999.00, 2, 'available',    'Deluxe room with premium furnishings, mini-bar and sea view.',     'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600'),
 ('302', 'Deluxe', 2999.00, 3, 'available',    'Deluxe family room with two double beds and lounge area.',         'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600'),
-('303', 'Deluxe', 2999.00, 2, 'maintenance',  'Deluxe room — plumbing work in progress.',                         NULL),
+('303', 'Deluxe', 2999.00, 2, 'maintenance',  'Deluxe room - plumbing work in progress.',                         NULL),
 -- Suites (3)
 ('401', 'Suite',  5499.00, 2, 'available',    'Premium suite with separate living area, jacuzzi and skyline view.','https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600'),
 ('402', 'Suite',  5499.00, 4, 'available',    'Presidential suite with two bedrooms, dining room and butler service.','https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600'),

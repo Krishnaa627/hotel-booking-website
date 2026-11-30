@@ -41,6 +41,8 @@ def create_app():
     def handle_not_found(e):
         if request.path.startswith("/api/"):
             return error_response("Resource not found", 404)
+        if request.path == "/favicon.ico":
+            return ("", 204)
         return app.send_static_file("index.html")
 
     @app.errorhandler(405)
@@ -53,10 +55,23 @@ def create_app():
     def handle_server_error(e):
         return error_response("Internal server error", 500)
 
+    # Clean 204 response for /favicon.ico if no favicon file exists
+    @app.route("/favicon.ico")
+    def favicon():
+        favicon_path = os.path.join(app.static_folder, "favicon.ico")
+        if os.path.exists(favicon_path):
+            return app.send_static_file("favicon.ico")
+        return ("", 204)
+
     # Catch-all: send any non-API URL to index.html
     @app.route("/", defaults={"path": ""})
     @app.route("/<path:path>")
     def serve_frontend(path):
+        if path == "favicon.ico":
+            favicon_path = os.path.join(app.static_folder, "favicon.ico")
+            if os.path.exists(favicon_path):
+                return app.send_static_file("favicon.ico")
+            return ("", 204)
         if path.startswith("api/"):
             abort(404)
         # If static file exists, let Flask serve it, otherwise index.html

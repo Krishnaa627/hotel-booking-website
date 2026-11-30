@@ -158,14 +158,14 @@
   <!-- ── Mobile Top Header ────────────────────────────────── -->
   <header class="mobile-topbar" id="mobileTopbar">
     <button id="mobileSidebarToggle" class="sidebar-toggle" aria-label="Open navigation menu">
-      <span class="hamburger-box">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
     </button>
     <div class="mobile-logo">
-      <svg class="logo-icon zayra-logo-svg" width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg class="logo-icon zayra-logo-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M13 17C21 9 35 15 50 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M16 21C25 14 38 19 50 12" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M50 12C41 26 26 30 14 51" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
@@ -183,7 +183,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="#dashboard" class="logo" title="The Zayra">
-        <svg class="logo-icon zayra-logo-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="logo-icon zayra-logo-svg" width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M13 17C21 9 35 15 50 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M16 21C25 14 38 19 50 12" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
           <path d="M50 12C41 26 26 30 14 51" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
@@ -193,19 +193,29 @@
           <path d="M14 51C26 44 39 51 51 45" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M17 47C28 41 39 46 49 43" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        <span class="nav-label">The Zayra</span>
+        <span class="nav-label brand-lockup">
+          <span class="brand-name">The Zayra</span>
+          <span class="brand-sub">HOTEL &amp; SUITES</span>
+        </span>
       </a>
       <button id="sidebarToggle" class="sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar">
-        <span class="hamburger-box">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
       </button>
     </div>
 
     <!-- Navigation links -->
     <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Gold Bending Nav Indicator Rail -->
+      <svg class="bending-rail-svg" id="bendingRailSvg" aria-hidden="true">
+        <path class="rail-track-path" id="railTrackPath" d="" />
+        <path class="rail-hover-path" id="railHoverPath" d="" />
+        <path class="rail-active-path" id="railActivePath" d="" />
+      </svg>
+
       <div class="nav-items-wrapper" id="navItemsWrapper">
         <a href="#dashboard" class="nav-link active" data-page="dashboard" title="Dashboard">
           <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -10,17 +10,24 @@
 
   /* ── Helpers ─────────────────────────────────────────────── */
 
+  /** Safe finite number conversion with 0 fallback */
+  function safeNum(val) {
+    if (val === null || val === undefined || val === '') return 0;
+    const num = Number(val);
+    return Number.isFinite(num) ? num : 0;
+  }
+
   /** Format a number as Indian Rupees (e.g. ₹66,482) */
   function rupees(n) {
-    const num = Number(n);
-    if (isNaN(num)) return '₹0';
-    return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    return `₹${safeNum(n).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
   }
 
   /** Format an ISO date string to "22 Nov 2026" */
   function fmtDate(iso) {
     if (!iso) return '—';
-    return new Date(iso).toLocaleDateString('en-IN', {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-IN', {
       day: '2-digit', month: 'short', year: 'numeric',
     });
   }
@@ -34,7 +41,7 @@
       completed: 'badge-neutral',
     };
     const cls = map[status] || 'badge-neutral';
-    return `<span class="badge ${cls}">${status}</span>`;
+    return `<span class="badge ${cls}">${status || 'unknown'}</span>`;
   }
 
   /* ── Render skeleton while loading ──────────────────────── */
@@ -59,30 +66,34 @@
   /* ── Render real data ────────────────────────────────────── */
 
   function renderStats(section, stats) {
-    // Exact field names from /api/admin/stats: "revenue", "total_bookings", "available_rooms"
-    const revenueVal = stats.revenue ?? stats.total_revenue ?? 0;
-    const confirmedVal = stats.confirmed_bookings ?? stats.confirmed_stays ?? stats.confirmed ?? 0;
+    const data = stats || {};
 
-    // Build stat cards
+    // Safely resolve each KPI with numeric 0 fallback (never NaN or "—")
+    const totalBookings  = safeNum(data.total_bookings);
+    const totalRevenue   = safeNum(data.total_revenue ?? data.revenue);
+    const availableRooms = safeNum(data.available_rooms);
+    const confirmedStays = safeNum(data.confirmed_stays ?? data.confirmed_bookings ?? data.confirmed);
+
     const cards = [
-      { icon: '📋', label: 'Total Bookings',  value: stats.total_bookings ?? 0 },
-      { icon: '💰', label: 'Total Revenue',   value: rupees(revenueVal) },
-      { icon: '🛏️', label: 'Available Rooms', value: stats.available_rooms ?? 0 },
-      { icon: '✅', label: 'Confirmed Stays',  value: confirmedVal },
+      { id: 'dashboard-total-bookings',  icon: '📋', label: 'Total Bookings',  value: totalBookings },
+      { id: 'dashboard-total-revenue',   icon: '💰', label: 'Total Revenue',   value: `₹${Number(totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` },
+      { id: 'dashboard-available-rooms', icon: '🛏️', label: 'Available Rooms', value: availableRooms },
+      { id: 'dashboard-confirmed-stays', icon: '✅', label: 'Confirmed Stays',  value: confirmedStays },
     ];
 
     const cardsHtml = cards.map(c => `
       <div class="stat-card card">
         <div class="stat-icon">${c.icon}</div>
         <div class="stat-label">${c.label}</div>
-        <div class="stat-value">${c.value}</div>
+        <div class="stat-value" id="${c.id}">${c.value}</div>
       </div>
     `).join('');
 
     // Build latest reservations table
-    const rows = (stats.latest_reservations || []).map(r => `
+    const latestList = Array.isArray(data.latest_reservations) ? data.latest_reservations : [];
+    const rows = latestList.map(r => `
       <tr>
-        <td><code>${r.booking_code}</code></td>
+        <td><code>${r.booking_code || '—'}</code></td>
         <td>${r.customer_name || '—'}</td>
         <td>Room ${r.room_number || '—'}</td>
         <td>${fmtDate(r.check_in)}</td>
@@ -118,6 +129,17 @@
         </div>
       </div>
     `;
+
+    // Explicitly populate KPI targets via innerHTML so missing/stale placeholders are replaced
+    const bookingsEl = document.getElementById('dashboard-total-bookings');
+    const revenueEl  = document.getElementById('dashboard-total-revenue');
+    const roomsEl    = document.getElementById('dashboard-available-rooms');
+    const staysEl    = document.getElementById('dashboard-confirmed-stays');
+
+    if (bookingsEl) bookingsEl.innerHTML = String(totalBookings);
+    if (revenueEl)  revenueEl.innerHTML  = `₹${Number(totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+    if (roomsEl)    roomsEl.innerHTML    = String(availableRooms);
+    if (staysEl)    staysEl.innerHTML    = String(confirmedStays);
   }
 
   /* ── Render error state ──────────────────────────────────── */
@@ -142,43 +164,52 @@
     renderSkeleton(section);
 
     try {
-      // Fetch stats and confirmed reservations in parallel to display accurate confirmed stays count
-      const [statsRes, confRes] = await Promise.all([
-        api.get('/api/admin/stats'),
-        api.get('/api/reservations?status=confirmed').catch(() => null)
-      ]);
+      const statsRes = await api.get('/api/admin/stats');
+      const data = (statsRes && statsRes.data) ? statsRes.data : {};
 
-      const stats = statsRes.data || {};
-
-      // Match / calculate confirmed stays count
-      if (stats.confirmed_bookings === undefined && stats.confirmed_stays === undefined) {
+      // Fallback query if confirmed_stays was not supplied by backend
+      if (data.confirmed_stays === undefined || data.confirmed_stays === null) {
+        const confRes = await api.get('/api/reservations?status=confirmed').catch(() => null);
         if (confRes && Array.isArray(confRes.data)) {
-          stats.confirmed_bookings = confRes.data.length;
-        } else if (Array.isArray(stats.latest_reservations)) {
-          stats.confirmed_bookings = stats.latest_reservations.filter(r => r.status === 'confirmed').length;
+          data.confirmed_stays = confRes.data.length;
+        } else if (Array.isArray(data.latest_reservations)) {
+          data.confirmed_stays = data.latest_reservations.filter(r => r.status === 'confirmed').length;
         } else {
-          stats.confirmed_bookings = 0;
+          data.confirmed_stays = 0;
         }
       }
 
-      renderStats(section, stats);
+      renderStats(section, data);
     } catch (err) {
-      renderError(section, err.message);
+      renderError(section, err.message || 'Unknown error');
     }
   }
 
   // Expose so retry button can call it
   window.loadDashboard = loadDashboard;
 
-  /* ── Wire to router: reload data whenever dashboard is shown */
+  /* ── Wire to router & login visibility ───────────────────── */
   window.addEventListener('hashchange', () => {
     if (location.hash === '#dashboard' || location.hash === '') {
       loadDashboard();
     }
   });
 
-  // Also load on first visit
   document.addEventListener('DOMContentLoaded', () => {
+    // Reload dashboard if user signs in while already on #dashboard
+    const mainEl = document.getElementById('mainContent');
+    if (mainEl && typeof MutationObserver !== 'undefined') {
+      let wasHidden = mainEl.style.display === 'none';
+      const observer = new MutationObserver(() => {
+        const isHidden = mainEl.style.display === 'none';
+        if (wasHidden && !isHidden && (!location.hash || location.hash === '#dashboard')) {
+          loadDashboard();
+        }
+        wasHidden = isHidden;
+      });
+      observer.observe(mainEl, { attributes: true, attributeFilter: ['style'] });
+    }
+
     if (!location.hash || location.hash === '#dashboard') {
       loadDashboard();
     }

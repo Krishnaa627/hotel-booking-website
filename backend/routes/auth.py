@@ -64,7 +64,11 @@ def admin_stats():
     rooms_row = query("SELECT COUNT(*) AS available_count FROM rooms WHERE status = 'available'", fetchone=True)
     available_rooms = rooms_row["available_count"] if rooms_row else 0
 
-    # 4. 5 latest reservations joined with customer name and room number
+    # 4. Confirmed stays count
+    conf_row = query("SELECT COUNT(*) AS confirmed_count FROM reservations WHERE status = 'confirmed'", fetchone=True)
+    confirmed_stays = conf_row["confirmed_count"] if conf_row else 0
+
+    # 5. 5 latest reservations joined with customer name and room number
     latest_sql = """
         SELECT r.id, r.booking_code, r.check_in, r.check_out, r.guests,
                r.total_amount, r.status, r.created_at,
@@ -79,8 +83,10 @@ def admin_stats():
     latest_reservations = query(latest_sql)
 
     return success_response({
-        "total_bookings": total_bookings,
-        "revenue": revenue,
-        "available_rooms": available_rooms,
+        "total_bookings": int(total_bookings or 0),
+        "total_revenue": float(revenue or 0),
+        "revenue": float(revenue or 0),
+        "available_rooms": int(available_rooms or 0),
+        "confirmed_stays": int(confirmed_stays or 0),
         "latest_reservations": latest_reservations
     }, 200)

@@ -150,22 +150,220 @@
     <!-- Page sections — only one shown at a time by router.js -->
     <section id="page-dashboard"  class="page active">
       <h1>Dashboard</h1>
-      <p class="hint">Pages will be built here. This is the scaffold.</p>
+      <div class="stats-grid">
+        <div class="stat-card card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Total Bookings</div>
+          <div class="stat-value" id="dashboard-total-bookings">0</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" id="dashboard-total-revenue">₹0</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon">🛏️</div>
+          <div class="stat-label">Available Rooms</div>
+          <div class="stat-value" id="dashboard-available-rooms">0</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Confirmed Stays</div>
+          <div class="stat-value" id="dashboard-confirmed-stays">0</div>
+        </div>
+      </div>
     </section>
 
     <section id="page-rooms"      class="page">
-      <h1>Rooms</h1>
-      <p class="hint">Room management page coming soon.</p>
+      <div class="page-header">
+        <h1>Rooms</h1>
+        <button type="button" class="btn btn-primary" id="btnAddRoom">+ Add Room</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar card">
+        <select class="form-select" id="filterType">
+          <option value="">All Types</option>
+          <option>Single</option><option>Double</option>
+          <option>Deluxe</option><option>Suite</option>
+        </select>
+        <select class="form-select" id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="available">Available</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="applyFiltersBtn">Filter</button>
+        <button type="button" class="btn btn-ghost"     id="clearFiltersBtn">Clear</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="margin-top:var(--space-4)">
+        <div class="table-wrapper" id="roomsTableWrap">
+          <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
+        </div>
+      </div>
+
+      <!-- Add / Edit Room Modal -->
+      <div class="modal-backdrop" id="modal-room" style="display:none">
+        <div class="modal room-modal">
+          <div class="modal-header">
+            <h2 id="roomModalTitle">Add Room</h2>
+            <button type="button" class="btn btn-ghost close-modal" id="closeRoomModal" data-close aria-label="Close modal">✕</button>
+          </div>
+          <form id="room-form">
+            <input type="hidden" id="roomId" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Room Number *</label>
+                <input class="form-input" id="roomNumber" placeholder="101" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Type *</label>
+                <select class="form-select" id="roomType" required>
+                  <option value="">— select —</option>
+                  <option>Single</option><option>Double</option>
+                  <option>Deluxe</option><option>Suite</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Price per Night (₹) *</label>
+                <input class="form-input" id="roomPrice" type="number" min="0" step="0.01" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Capacity (guests) *</label>
+                <input class="form-input" id="roomCapacity" type="number" min="1" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-select" id="roomStatus">
+                  <option value="available">Available</option>
+                  <option value="maintenance">Maintenance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Image URL</label>
+                <input class="form-input" id="roomImage" type="url" placeholder="https://…" />
+              </div>
+              <div class="form-group form-col-full">
+                <label class="form-label">Description</label>
+                <textarea class="form-textarea" id="roomDesc" rows="3"></textarea>
+              </div>
+            </div>
+            <div id="roomFormError" class="auth-error" style="display:none;margin-top:12px"></div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost close-modal" id="cancelRoomModal" data-close>Cancel</button>
+              <button type="submit" class="btn btn-primary" id="roomSubmitBtn">Save Room</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
 
     <section id="page-customers"  class="page">
-      <h1>Customers</h1>
-      <p class="hint">Customer management page coming soon.</p>
+      <div class="page-header">
+        <h1>Customers</h1>
+        <button type="button" class="btn btn-primary" id="btnAddCustomer">+ Add Customer</button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="filter-bar card">
+        <input class="form-input" id="customerSearch" placeholder="Search by name, email or phone…" style="flex:1" />
+        <button type="button" class="btn btn-secondary" id="searchBtn">Search</button>
+        <button type="button" class="btn btn-ghost"     id="clearSearchBtn">Clear</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="margin-top:var(--space-4)">
+        <div class="table-wrapper" id="customersTableWrap">
+          <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
+        </div>
+      </div>
+
+      <!-- Add / Edit Customer Modal -->
+      <div class="modal-backdrop" id="modal-customer" style="display:none">
+        <div class="modal">
+          <div class="modal-header">
+            <h2 id="customerModalTitle">Add Customer</h2>
+            <button type="button" class="btn btn-ghost close-modal" id="closeCustomerModal" data-close aria-label="Close modal">✕</button>
+          </div>
+          <form id="customer-form" style="padding:var(--space-5) var(--space-6)">
+            <input type="hidden" id="customerId" />
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input class="form-input" id="custName" placeholder="Ravi Kumar" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input class="form-input" id="custEmail" type="email" placeholder="ravi@example.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input class="form-input" id="custPhone" placeholder="+91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">ID Proof</label>
+              <input class="form-input" id="custId" placeholder="Aadhaar / PAN / Passport number" />
+            </div>
+            <div id="customerFormError" class="auth-error" style="display:none"></div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost close-modal" id="cancelCustomerModal" data-close>Cancel</button>
+              <button type="submit" class="btn btn-primary" id="customerSubmitBtn">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
 
     <section id="page-bookings"   class="page">
-      <h1>Bookings</h1>
-      <p class="hint">Booking management page coming soon.</p>
+      <div class="page-header">
+        <h1>Bookings</h1>
+        <button type="button" class="btn btn-primary" id="btnAddBooking">+ New Booking</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar card">
+        <select class="form-select" id="filterBStatus">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="completed">Completed</option>
+        </select>
+        <input class="form-input" id="filterCode" placeholder="Booking code HB-…" style="max-width:220px" />
+        <button type="button" class="btn btn-secondary" id="applyBFilter">Filter</button>
+        <button type="button" class="btn btn-ghost"     id="clearBFilter">Clear</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="margin-top:var(--space-4)">
+        <div class="table-wrapper" id="bookingsTableWrap">
+          <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
+        </div>
+      </div>
+
+      <!-- New Booking Modal (multi-step) -->
+      <div class="modal-backdrop" id="modal-booking" style="display:none">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <h2 id="bookingModalTitle">New Booking — Step 1: Dates &amp; Room</h2>
+            <button type="button" class="btn btn-ghost close-modal" id="closeBookingModal" data-close aria-label="Close modal">✕</button>
+          </div>
+          <form id="booking-form">
+            <div id="bookingModalBody"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Detail Modal -->
+      <div class="modal-backdrop" id="detailModal" style="display:none">
+        <div class="modal">
+          <div class="modal-header">
+            <h2>Booking Detail</h2>
+            <button type="button" class="btn btn-ghost close-modal" id="closeDetailModal" data-close aria-label="Close modal">✕</button>
+          </div>
+          <div id="detailModalBody"></div>
+        </div>
+      </div>
     </section>
 
     <section id="page-payments"   class="page">

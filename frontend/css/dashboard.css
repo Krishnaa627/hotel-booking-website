@@ -376,15 +376,17 @@
 /* 3D Extruded Tilted Ring (Payment Method Mix) */
 .ring-svg-wrap {
   width: 100%;
+  max-width: 380px;
+  margin: 0 auto 12px;
   display: flex;
   justify-content: center;
-  margin: 4px 0 8px;
 }
 
 .iso-ring-svg {
   width: 100%;
-  max-width: 280px;
+  max-width: 380px;
   height: auto;
+  display: block;
   overflow: visible;
 }
 

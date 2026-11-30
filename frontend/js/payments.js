@@ -497,19 +497,27 @@
     const plotH = baseY - padT;
     const plotW = W - padL - padR;
 
-    const maxVal = Math.max(
+    // Clean round Y-axis intervals (multiples of ₹5k / ₹10k / ₹15k)
+    const rawMax = Math.max(
       1000,
       ...series.map(s => Math.max(s.collected, s.refunded, s.netPlot))
-    ) * 1.15;
+    );
+    const stepUnit = rawMax <= 16000 ? 5000 : rawMax <= 40000 ? 10000 : 15000;
+    const stepVal  = Math.max(stepUnit, Math.ceil((rawMax * 1.1) / (4 * stepUnit)) * stepUnit);
+    const maxVal   = stepVal * 4;
 
-    // 4 perspective floor grid ticks
-    const ticks = [0, 0.25, 0.5, 0.75, 1];
-    const gridHtml = ticks.map(t => {
-      const y = baseY - t * plotH;
-      const val = Math.round(maxVal * t);
+    function valueToY(val) {
+      const clamped = Math.max(0, Number(val) || 0);
+      return baseY - (clamped / maxVal) * plotH;
+    }
+
+    // 5 clean Y-axis ticks (0, 1*step, 2*step, 3*step, 4*step)
+    const gridHtml = [0, 1, 2, 3, 4].map(i => {
+      const val = stepVal * i;
+      const y = valueToY(val);
       return `
         <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}"
-              stroke="#E2E8F0" stroke-width="1" stroke-dasharray="${t === 0 ? '' : '3 3'}" />
+              stroke="#E2E8F0" stroke-width="1" stroke-dasharray="${i === 0 ? '' : '3 3'}" />
         <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + 10}" y2="${(y - 7).toFixed(1)}"
               stroke="#E2E8F0" stroke-width="1" />
         <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
@@ -529,19 +537,27 @@
     const dx = 10;
     const dy = -7;
 
-    // Pre-compute category geometry
+    // Pre-compute category geometry using exact shared valueToY() scale
     const nodes = series.map((item, idx) => {
       const cx = padL + colW * idx + colW / 2;
       const colLeft = cx - barW - barGap / 2;
       const refLeft = cx + barGap / 2;
 
-      const hCol = (item.collected / maxVal) * plotH;
-      const hRef = (item.refunded / maxVal) * plotH;
-      const hNet = (item.netPlot / maxVal) * plotH;
-      const netY = baseY - hNet;
+      const colTopY = valueToY(item.collected);
+      const refTopY = valueToY(item.refunded);
+      const hCol = Math.max(2, baseY - colTopY);
+      const hRef = Math.max(2, baseY - refTopY);
 
-      return { item, idx, cx, colLeft, refLeft, hCol, hRef, netY };
+      return { item, idx, cx, colLeft, refLeft, hCol, hRef };
     });
+
+    // Single shared vertex array centered between each category's pillars
+    const netPoints = nodes.map(n => ({
+      idx: n.idx,
+      item: n.item,
+      x: n.cx,
+      y: valueToY(Math.max(0, n.item.collected - n.item.refunded)),
+    }));
 
     function pillarMarkup(x, h, colors, cls) {
       const safeH = Math.max(2, h);
@@ -559,46 +575,47 @@
       <g class="iso-col-group" data-idx="${n.idx}" style="cursor:pointer;">
         ${pillarMarkup(n.colLeft, n.hCol, { front: '#4F46E5', top: '#6366F1', side: '#3730A3' }, 'iso-pillar-col')}
         ${pillarMarkup(n.refLeft, n.hRef, { front: '#E11D48', top: '#FB7185', side: '#9F1239' }, 'iso-pillar-ref')}
-        <text x="${(n.cx + 4).toFixed(1)}" y="${baseY + 22}" text-anchor="middle"
+        <text x="${n.cx.toFixed(1)}" y="${baseY + 22}" text-anchor="middle"
               fill="#334155" font-size="12" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(n.item.label)}</text>
       </g>
     `).join('');
 
-    // Option 3: 3D Extruded Gold Net Revenue Ribbon (matching +10, -7 extrusion vector)
+    // 3D Extruded Gold Net Revenue Ribbon (dx = 7, dy = -4 bevel) + single dead-center diamond per point
     let ribbonHtml = '';
-    if (nodes.length >= 1) {
-      const pts = nodes.map(n => ({ x: n.cx + 4, y: n.netY }));
-      const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
+    if (netPoints.length >= 1) {
+      const ribDx = 7;
+      const ribDy = -4;
+      const lineD = netPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
 
-      // Extruded bevel segments (+dx, +dy)
       let bevelPolys = '';
-      if (pts.length > 1) {
-        for (let i = 0; i < pts.length - 1; i++) {
-          const a = pts[i];
-          const b = pts[i + 1];
+      if (netPoints.length > 1) {
+        for (let i = 0; i < netPoints.length - 1; i++) {
+          const a = netPoints[i];
+          const b = netPoints[i + 1];
           bevelPolys += `
-            <polygon points="${a.x.toFixed(2)},${a.y.toFixed(2)} ${b.x.toFixed(2)},${b.y.toFixed(2)} ${(b.x + dx).toFixed(2)},${(b.y + dy).toFixed(2)} ${(a.x + dx).toFixed(2)},${(a.y + dy).toFixed(2)}"
-                     fill="url(#goldBevelGrad)" stroke="#F59E0B" stroke-width="0.6" stroke-linejoin="round" />
+            <polygon points="${a.x.toFixed(2)},${a.y.toFixed(2)} ${b.x.toFixed(2)},${b.y.toFixed(2)} ${(b.x + ribDx).toFixed(2)},${(b.y + ribDy).toFixed(2)} ${(a.x + ribDx).toFixed(2)},${(a.y + ribDy).toFixed(2)}"
+                     fill="url(#goldBevelGrad)" stroke="#F59E0B" stroke-width="0.5" stroke-linejoin="round" />
           `;
         }
       }
 
-      const diamondsHtml = nodes.map(n => {
-        const px = n.cx + 4;
-        const py = n.netY;
-        const r = 6;
+      const diamondsHtml = netPoints.map(p => {
+        const px = p.x;
+        const py = p.y;
+        const r = 6.5;
         const labelPill = state.showNetLabels ? `
           <g class="iso-net-pill" pointer-events="none">
-            <rect x="${(px - 30).toFixed(1)}" y="${(py - 31).toFixed(1)}" width="60" height="20" rx="6" fill="#0F172A" stroke="#F59E0B" stroke-width="1" />
-            <text x="${px.toFixed(1)}" y="${(py - 17).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${compactRupees(n.item.net)}</text>
+            <rect x="${(px - 30).toFixed(1)}" y="${(py - 32).toFixed(1)}" width="60" height="20" rx="6" fill="#0F172A" stroke="#F59E0B" stroke-width="1" />
+            <text x="${px.toFixed(1)}" y="${(py - 18).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${compactRupees(p.item.net)}</text>
           </g>
         ` : '';
 
         return `
-          <g class="iso-col-group" data-idx="${n.idx}">
+          <g class="iso-col-group" data-idx="${p.idx}">
             <g class="iso-diamond" style="cursor:pointer;">
-              <polygon points="${px},${py - r} ${px + r},${py} ${px},${py + r} ${px - r},${py}" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5" />
-              <polygon points="${px},${py - r} ${px + dx * 0.55},${py - r + dy * 0.55} ${px + r + dx * 0.55},${py + dy * 0.55} ${px + r},${py}" fill="#FDE68A" />
+              <polygon points="${px.toFixed(2)},${(py - r).toFixed(2)} ${(px + r).toFixed(2)},${py.toFixed(2)} ${px.toFixed(2)},${(py + r).toFixed(2)} ${(px - r).toFixed(2)},${py.toFixed(2)}"
+                       fill="#F59E0B" stroke="#FFFFFF" stroke-width="2" />
+              <circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="1.8" fill="#FFFBEB" />
             </g>
             ${labelPill}
           </g>
@@ -607,9 +624,9 @@
 
       ribbonHtml = `
         <g clip-path="url(#ribbonRevealClip)" pointer-events="none">
-          ${pts.length > 1 ? `<path d="${lineD}" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-opacity="0.92" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${netPoints.length > 1 ? `<path d="${lineD}" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
           ${bevelPolys}
-          ${pts.length > 1 ? `<path d="${lineD}" fill="none" stroke="url(#goldFrontGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${netPoints.length > 1 ? `<path d="${lineD}" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
         </g>
         ${diamondsHtml}
       `;
@@ -626,10 +643,6 @@
         <defs>
           <linearGradient id="goldBevelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#FDE68A" />
-            <stop offset="100%" stop-color="#F59E0B" />
-          </linearGradient>
-          <linearGradient id="goldFrontGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#D97706" />
             <stop offset="100%" stop-color="#F59E0B" />
           </linearGradient>
           <clipPath id="ribbonRevealClip">
@@ -708,7 +721,8 @@
         hb.addEventListener('mouseenter', function () {
           const idx = parseInt(this.dataset.idx, 10);
           const n = nodes[idx];
-          if (!n) return;
+          const np = netPoints[idx];
+          if (!n || !np) return;
 
           svg.classList.add('has-hover');
           svg.querySelectorAll('.iso-col-group').forEach(g => {
@@ -722,8 +736,8 @@
             <div class="iso-tooltip-row"><span>Net Revenue</span><strong style="color:#F59E0B">${rupees(n.item.net, 0)}</strong></div>
           `;
 
-          const pctX = ((n.cx + 4) / W) * 100;
-          const topY = Math.max(18, Math.min(n.netY, baseY - n.hCol) - 8);
+          const pctX = (np.x / W) * 100;
+          const topY = Math.max(18, Math.min(np.y, baseY - n.hCol) - 8);
           const pctY = (topY / H) * 100;
           tooltip.style.left = `${Math.max(18, Math.min(82, pctX))}%`;
           tooltip.style.top = `${Math.max(12, pctY)}%`;
@@ -776,11 +790,12 @@
       return;
     }
 
-    const cx = 140;
-    const cy = 92;
-    const R = 82;
-    const r = 50;
-    const depth = 15;
+    const cx = 190;
+    const cy = 122;
+    const ryRatio = 0.76;
+    const R = 136;
+    const r = 96;
+    const depth = 14;
 
     function arcPath(startDeg, endDeg, outerR, innerR) {
       const span = endDeg - startDeg;
@@ -819,7 +834,6 @@
       s.share = share;
       const d = arcPath(startDeg, Math.max(startDeg + 1, endDeg), R, r);
 
-      // Build layered 3D wall extrusion underneath top face
       let wallLayers = '';
       for (let dz = depth; dz >= 2; dz -= 2) {
         wallLayers += `<path d="${d}" fill="${s.wall}" transform="translate(0, ${dz})" />`;
@@ -828,7 +842,7 @@
       return `
         <g class="ring-slice-group" data-slice-idx="${idx}">
           ${wallLayers}
-          <path d="${d}" fill="${s.top}" stroke="#FFFFFF" stroke-width="1" />
+          <path d="${d}" fill="${s.top}" stroke="#FFFFFF" stroke-width="1.2" />
         </g>
       `;
     }).join('');
@@ -847,16 +861,20 @@
       </div>
     `).join('');
 
+    const defaultAmtStr = rupees(totalAmount, 0);
+    const defaultFontSize = defaultAmtStr.length > 10 ? '17' : '20';
+
     stage.innerHTML = `
       <div class="ring-svg-wrap">
-        <svg class="iso-ring-svg" viewBox="0 0 280 185" role="img" aria-label="Payment Method Mix 3D Ring">
-          <g transform="translate(0, 14) scale(1, 0.72)">
+        <svg class="iso-ring-svg" viewBox="0 0 380 260" role="img" aria-label="Payment Method Mix 3D Ring">
+          <g transform="translate(${cx}, ${cy}) scale(1, ${ryRatio}) translate(${-cx}, ${-cy})">
             ${sliceMarkup}
           </g>
+          <ellipse cx="190" cy="129" rx="88" ry="62" fill="#FFFFFF" pointer-events="none" />
           <g pointer-events="none" text-anchor="middle">
-            <text id="ringCenterTitle" x="140" y="75" fill="#64748B" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">TOTAL VOLUME</text>
-            <text id="ringCenterVal"   x="140" y="96" fill="#0F172A" font-size="17" font-weight="700" font-family="Playfair Display, Georgia, serif">${rupees(totalAmount, 0)}</text>
-            <text id="ringCenterSub"   x="140" y="113" fill="#4F46E5" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${totalTx} transaction${totalTx === 1 ? '' : 's'}</text>
+            <text id="ringCenterTitle" x="190" y="110" fill="#64748B" font-size="10" font-weight="700" letter-spacing="0.08em" font-family="'Plus Jakarta Sans', sans-serif">TOTAL VOLUME</text>
+            <text id="ringCenterVal"   x="190" y="134" fill="#0F172A" font-size="${defaultFontSize}" font-weight="700" style="font-variant-numeric:tabular-nums;" font-family="'Plus Jakarta Sans', sans-serif">${defaultAmtStr}</text>
+            <text id="ringCenterSub"   x="190" y="153" fill="#475569" font-size="11.5" font-weight="500" font-family="'Plus Jakarta Sans', sans-serif">${totalTx} transaction${totalTx === 1 ? '' : 's'}</text>
           </g>
         </svg>
       </div>
@@ -878,16 +896,24 @@
       });
 
       if (activeIdx === null || !slices[activeIdx]) {
+        const amtStr = rupees(totalAmount, 0);
         if (cTitle) cTitle.textContent = 'TOTAL VOLUME';
-        if (cVal)   cVal.textContent   = rupees(totalAmount, 0);
-        if (cSub)   cSub.textContent   = `${totalTx} transaction${totalTx === 1 ? '' : 's'}`;
+        if (cVal) {
+          cVal.textContent = amtStr;
+          cVal.setAttribute('font-size', amtStr.length > 10 ? '17' : '20');
+        }
+        if (cSub) cSub.textContent = `${totalTx} transaction${totalTx === 1 ? '' : 's'}`;
         return;
       }
 
       const s = slices[activeIdx];
+      const amtStr = rupees(s.amount, 0);
       if (cTitle) cTitle.textContent = s.label.toUpperCase();
-      if (cVal)   cVal.textContent   = rupees(s.amount, 0);
-      if (cSub)   cSub.textContent   = `${s.share.toFixed(1)}% share · ${s.count} tx`;
+      if (cVal) {
+        cVal.textContent = amtStr;
+        cVal.setAttribute('font-size', amtStr.length > 10 ? '17' : '20');
+      }
+      if (cSub) cSub.textContent = `${s.count} txns · ${s.share.toFixed(0)}%`;
     }
 
     stage.querySelectorAll('[data-slice-idx]').forEach(el => {

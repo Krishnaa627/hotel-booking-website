@@ -2,43 +2,47 @@
  * router.js — hash-based single-page router
  *
  * Maps URL hash (#dashboard, #rooms, …) to a <section id="page-X">.
- * Also highlights the matching sidebar link.
- *
- * Usage: clicking <a href="#rooms"> shows #page-rooms and hides the rest.
+ * Updates active sidebar highlight, triggers smooth page-enter transition,
+ * and updates document.title with "The Zayra — <Page>".
  */
 
 (function () {
-  // All page sections
   const pages = document.querySelectorAll('.page');
-  // All sidebar links
   const links = document.querySelectorAll('.nav-link');
 
-  function showPage(pageName) {
-    // Hide every page, then show the requested one
-    pages.forEach(p => p.classList.remove('active'));
-    const target = document.getElementById('page-' + pageName);
-    if (target) target.classList.add('active');
+  const TITLE_MAP = {
+    dashboard: 'Dashboard',
+    rooms:     'Rooms',
+    customers: 'Customers',
+    bookings:  'Reservations',
+    payments:  'Payments',
+  };
 
-    // Update active link highlight
+  function showPage(pageName) {
+    pages.forEach(p => {
+      p.classList.remove('active', 'page-enter');
+    });
+
+    const target = document.getElementById('page-' + pageName);
+    if (target) {
+      target.classList.add('active');
+      void target.offsetWidth; // trigger reflow for smooth page-enter animation
+      target.classList.add('page-enter');
+    }
+
     links.forEach(l => {
       l.classList.toggle('active', l.dataset.page === pageName);
     });
 
-    // Update the browser tab title
-    document.title = 'Hotel Grand — ' + capitalize(pageName);
-  }
-
-  function capitalize(str) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
+    const label = TITLE_MAP[pageName] || (pageName.charAt(0).toUpperCase() + pageName.slice(1));
+    document.title = 'The Zayra — ' + label;
   }
 
   function handleHash() {
-    // window.location.hash is "#rooms" → strip the "#"
     const page = (location.hash.slice(1) || 'dashboard');
     showPage(page);
   }
 
-  // Run on page load and whenever the hash changes
   window.addEventListener('hashchange', handleHash);
   handleHash();
 })();

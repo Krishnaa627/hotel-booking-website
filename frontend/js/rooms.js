@@ -10,16 +10,25 @@
 
 (function () {
 
-  /* ── State ───────────────────────────────────────────────── */
-  let allRooms = [];   // cache from last fetch
+  let allRooms = [];
   let isWired = false;
 
   /* ── Helpers ─────────────────────────────────────────────── */
 
-  function statusBadge(status) {
+  function statusPill(status) {
     return status === 'available'
-      ? '<span class="badge badge-success">Available</span>'
-      : '<span class="badge badge-warning">Maintenance</span>';
+      ? '<span class="status-pill status-emerald"><span class="status-dot"></span>Available</span>'
+      : '<span class="status-pill status-amber"><span class="status-dot"></span>Maintenance</span>';
+  }
+
+  function typePill(type) {
+    const key = String(type || '').toLowerCase();
+    const cls =
+      key === 'single' ? 'type-pill-single' :
+      key === 'double' ? 'type-pill-double' :
+      key === 'deluxe' ? 'type-pill-deluxe' :
+      key === 'suite'  ? 'type-pill-suite'  : 'type-pill-single';
+    return `<span class="type-pill ${cls}">${type || '—'}</span>`;
   }
 
   function rupees(n) {
@@ -37,11 +46,19 @@
     if (!document.getElementById('modal-room') || !document.getElementById('btnAddRoom')) {
       section.innerHTML = `
         <div class="page-header">
-          <h1>Rooms</h1>
-          <button type="button" class="btn btn-primary" id="btnAddRoom">+ Add Room</button>
+          <div class="page-header-text">
+            <h1>Rooms</h1>
+            <p class="page-subtitle">Manage room inventory, pricing, capacity, and maintenance status.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-action-add" id="btnAddRoom">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add Room</span>
+          </button>
         </div>
 
-        <!-- Filters -->
         <div class="filter-bar card">
           <select class="form-select" id="filterType">
             <option value="">All Types</option>
@@ -57,19 +74,22 @@
           <button type="button" class="btn btn-ghost"     id="clearFiltersBtn">Clear</button>
         </div>
 
-        <!-- Table -->
-        <div class="card" style="margin-top:var(--space-4)">
+        <div class="card table-card">
           <div class="table-wrapper" id="roomsTableWrap">
-            <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
+            <p style="padding:var(--space-4);color:var(--ink-muted)">Loading…</p>
           </div>
         </div>
 
-        <!-- Modal -->
         <div class="modal-backdrop" id="modal-room" style="display:none">
           <div class="modal room-modal">
             <div class="modal-header">
               <h2 id="roomModalTitle">Add Room</h2>
-              <button type="button" class="btn btn-ghost close-modal" id="closeRoomModal" data-close aria-label="Close modal">✕</button>
+              <button type="button" class="btn btn-ghost close-modal" id="closeRoomModal" data-close aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
             </div>
             <form id="room-form">
               <input type="hidden" id="roomId" />
@@ -156,14 +176,14 @@
   async function fetchRooms(params = '') {
     const wrap = document.getElementById('roomsTableWrap');
     if (!wrap) return;
-    wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>';
+    wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--ink-muted)">Loading…</p>';
 
     try {
       const res = await api.get('/api/rooms' + params);
       allRooms = Array.isArray(res?.data) ? res.data : [];
       renderTable(allRooms);
     } catch (err) {
-      wrap.innerHTML = `<p style="color:var(--color-danger);padding:var(--space-4)">Error: ${err.message}</p>`;
+      wrap.innerHTML = `<p style="color:var(--danger);padding:var(--space-4)">Error: ${err.message}</p>`;
     }
   }
 
@@ -172,23 +192,28 @@
     if (!wrap) return;
 
     if (!rooms.length) {
-      wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted)">No rooms found.</p>';
+      wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--ink-muted)">No rooms found.</p>';
       return;
     }
 
-    const rows = rooms.map(r => {
+    const editSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+    const trashSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
+    const rows = rooms.map((r, idx) => {
       const safeNum = String(r.room_number || '').replace(/'/g, "\\'");
       return `
-        <tr>
-          <td><strong>${r.room_number || '—'}</strong></td>
-          <td>${r.type || '—'}</td>
-          <td>${rupees(r.price_per_night)}</td>
+        <tr style="--row-index:${idx}">
+          <td><span class="room-num-mono">${r.room_number || '—'}</span></td>
+          <td>${typePill(r.type)}</td>
+          <td><span class="price-tabular">${rupees(r.price_per_night)}</span></td>
           <td>${r.capacity ?? 1}</td>
-          <td>${statusBadge(r.status)}</td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.description || '—'}</td>
+          <td>${statusPill(r.status)}</td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-secondary)">${r.description || '—'}</td>
           <td>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="editRoom(${r.id})">Edit</button>
-            <button type="button" class="btn btn-danger   btn-sm" onclick="deleteRoom(${r.id},'${safeNum}')">Delete</button>
+            <div class="table-actions">
+              <button type="button" class="btn-tbl btn-tbl-view" onclick="editRoom(${r.id})">${editSvg}<span>Edit</span></button>
+              <button type="button" class="btn-tbl btn-tbl-danger" onclick="deleteRoom(${r.id},'${safeNum}')">${trashSvg}<span>Delete</span></button>
+            </div>
           </td>
         </tr>
       `;
@@ -322,7 +347,7 @@
     }
   }
 
-  /* ── Edit / Delete (called from inline onclick) ──────────── */
+  /* ── Edit / Delete ───────────────────────────────────────── */
 
   window.editRoom = function (id) {
     const room = allRooms.find(r => r.id === id);
@@ -340,7 +365,7 @@
     }
   };
 
-  /* ── Wire to router ──────────────────────────────────────── */
+  /* ── Router hook ─────────────────────────────────────────── */
 
   function onRoomsRoute() {
     wireEvents();

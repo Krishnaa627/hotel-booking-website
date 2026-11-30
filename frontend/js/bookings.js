@@ -32,14 +32,15 @@
     });
   }
 
-  function statusBadge(status) {
+  function statusPill(status) {
     const map = {
-      pending:   'badge-warning',
-      confirmed: 'badge-success',
-      cancelled: 'badge-danger',
-      completed: 'badge-neutral',
+      confirmed: 'status-emerald',
+      completed: 'status-emerald',
+      pending:   'status-amber',
+      cancelled: 'status-rose',
     };
-    return `<span class="badge ${map[status] || 'badge-neutral'}">${status || 'unknown'}</span>`;
+    const cls = map[status] || 'status-slate';
+    return `<span class="status-pill ${cls}"><span class="status-dot"></span>${status || 'unknown'}</span>`;
   }
 
   /* ── Ensure markup exists if missing ─────────────────────── */
@@ -51,11 +52,19 @@
     if (!document.getElementById('modal-booking') || !document.getElementById('btnAddBooking')) {
       section.innerHTML = `
         <div class="page-header">
-          <h1>Bookings</h1>
-          <button type="button" class="btn btn-primary" id="btnAddBooking">+ New Booking</button>
+          <div class="page-header-text">
+            <h1>Reservations</h1>
+            <p class="page-subtitle">Track check-ins, manage availability, and process confirmations or cancellations.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-action-add" id="btnAddBooking">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>New Booking</span>
+          </button>
         </div>
 
-        <!-- Filters -->
         <div class="filter-bar card">
           <select class="form-select" id="filterBStatus">
             <option value="">All Statuses</option>
@@ -69,19 +78,22 @@
           <button type="button" class="btn btn-ghost"     id="clearBFilter">Clear</button>
         </div>
 
-        <!-- Table -->
-        <div class="card" style="margin-top:var(--space-4)">
+        <div class="card table-card">
           <div class="table-wrapper" id="bookingsTableWrap">
-            <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
+            <p style="padding:var(--space-4);color:var(--ink-muted)">Loading…</p>
           </div>
         </div>
 
-        <!-- New booking modal (multi-step) -->
         <div class="modal-backdrop" id="modal-booking" style="display:none">
           <div class="modal modal-lg">
             <div class="modal-header">
               <h2 id="bookingModalTitle">New Booking — Step 1: Dates &amp; Room</h2>
-              <button type="button" class="btn btn-ghost close-modal" id="closeBookingModal" data-close aria-label="Close modal">✕</button>
+              <button type="button" class="btn btn-ghost close-modal" id="closeBookingModal" data-close aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
             </div>
             <form id="booking-form">
               <div id="bookingModalBody"></div>
@@ -89,12 +101,16 @@
           </div>
         </div>
 
-        <!-- Detail modal -->
         <div class="modal-backdrop" id="detailModal" style="display:none">
           <div class="modal">
             <div class="modal-header">
               <h2>Booking Detail</h2>
-              <button type="button" class="btn btn-ghost close-modal" id="closeDetailModal" data-close aria-label="Close modal">✕</button>
+              <button type="button" class="btn btn-ghost close-modal" id="closeDetailModal" data-close aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
             </div>
             <div id="detailModalBody"></div>
           </div>
@@ -156,13 +172,13 @@
   async function fetchBookings(params = '') {
     const wrap = document.getElementById('bookingsTableWrap');
     if (!wrap) return;
-    wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>';
+    wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--ink-muted)">Loading…</p>';
 
     try {
       const res = await api.get('/api/reservations' + params);
       renderTable(Array.isArray(res?.data) ? res.data : []);
     } catch (err) {
-      wrap.innerHTML = `<p style="color:var(--color-danger);padding:var(--space-4)">Error: ${err.message}</p>`;
+      wrap.innerHTML = `<p style="color:var(--danger);padding:var(--space-4)">Error: ${err.message}</p>`;
     }
   }
 
@@ -171,30 +187,35 @@
     if (!wrap) return;
 
     if (!bookings.length) {
-      wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted)">No bookings found.</p>';
+      wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--ink-muted)">No bookings found.</p>';
       return;
     }
 
-    const rows = bookings.map(b => {
+    const eyeSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const checkSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const cancelSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+    const rows = bookings.map((b, idx) => {
       const safeCode = String(b.booking_code || '').replace(/'/g, "\\'");
       return `
-        <tr>
-          <td><code>${b.booking_code || '—'}</code></td>
-          <td>${b.customer_name || b.customer_id || '—'}</td>
-          <td>Room ${b.room_number || b.room_id || '—'}</td>
+        <tr style="--row-index:${idx}">
+          <td><span class="booking-code-badge">${b.booking_code || '—'}</span></td>
+          <td style="font-weight:600">${b.customer_name || b.customer_id || '—'}</td>
+          <td><span class="room-num-mono">Room ${b.room_number || b.room_id || '—'}</span></td>
           <td>${fmtDate(b.check_in)}</td>
           <td>${fmtDate(b.check_out)}</td>
-          <td>${rupees(b.total_amount)}</td>
-          <td>${statusBadge(b.status)}</td>
+          <td><span class="price-tabular">${rupees(b.total_amount)}</span></td>
+          <td>${statusPill(b.status)}</td>
           <td>
-            <button type="button" class="btn btn-secondary btn-sm"
-                    onclick="viewBooking('${safeCode}')">View</button>
-            ${b.status === 'pending'
-              ? `<button type="button" class="btn btn-primary btn-sm" onclick="confirmBooking(${b.id},'${safeCode}')">Confirm</button>`
-              : ''}
-            ${(b.status === 'pending' || b.status === 'confirmed')
-              ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id},'${safeCode}')">Cancel</button>`
-              : ''}
+            <div class="table-actions">
+              <button type="button" class="btn-tbl btn-tbl-view" onclick="viewBooking('${safeCode}')">${eyeSvg}<span>View</span></button>
+              ${b.status === 'pending'
+                ? `<button type="button" class="btn-tbl btn-tbl-confirm" onclick="confirmBooking(${b.id},'${safeCode}')">${checkSvg}<span>Confirm</span></button>`
+                : ''}
+              ${(b.status === 'pending' || b.status === 'confirmed')
+                ? `<button type="button" class="btn-tbl btn-tbl-danger" onclick="cancelBooking(${b.id},'${safeCode}')">${cancelSvg}<span>Cancel</span></button>`
+                : ''}
+            </div>
           </td>
         </tr>
       `;
@@ -277,7 +298,7 @@
     const today = new Date().toISOString().split('T')[0];
 
     bodyEl.innerHTML = `
-      <div style="padding:var(--space-5) var(--space-6)">
+      <div style="padding:var(--space-5) var(--space-6) 0 var(--space-6)">
         <div class="form-group">
           <label class="form-label" for="s1CheckIn">Check-in Date *</label>
           <input class="form-input" id="s1CheckIn"  type="date" min="${today}" required value="${bookingDraft.check_in || ''}" />
@@ -292,7 +313,7 @@
         </div>
         <div id="step1Error" class="auth-error" style="display:none"></div>
         <div id="availableRooms" style="margin-top:var(--space-4)"></div>
-        <div class="modal-footer" id="step1Footer">
+        <div class="modal-footer" id="step1Footer" style="margin:20px -24px 0 -24px">
           <button type="button" class="btn btn-ghost close-modal" data-close>Cancel</button>
           <button type="button" class="btn btn-secondary" id="searchAvailRoomsBtn">Search Available Rooms</button>
         </div>
@@ -361,7 +382,7 @@
     bookingDraft.guests    = guests;
 
     if (!availDiv) return;
-    availDiv.innerHTML = '<p style="color:var(--color-text-muted)">Searching…</p>';
+    availDiv.innerHTML = '<p style="color:var(--ink-muted)">Searching…</p>';
 
     try {
       const qs = `?check_in=${encodeURIComponent(checkIn)}&check_out=${encodeURIComponent(checkOut)}&guests=${encodeURIComponent(guests)}`;
@@ -369,7 +390,7 @@
       const rooms = Array.isArray(res?.data) ? res.data : [];
 
       if (!rooms.length) {
-        availDiv.innerHTML = '<p style="color:var(--color-warning)">No rooms available for those dates.</p>';
+        availDiv.innerHTML = '<p style="color:var(--gold)">No rooms available for those dates.</p>';
         if (s1Footer) s1Footer.style.display = 'flex';
         return;
       }
@@ -380,18 +401,18 @@
         <p style="margin-bottom:var(--space-3);font-weight:600">Select a room:</p>
         ${rooms.map(r => `
           <label class="room-option" style="display:flex;align-items:center;gap:var(--space-3);
-                 padding:var(--space-3);border:1px solid var(--color-border);
-                 border-radius:var(--radius);margin-bottom:var(--space-2);cursor:pointer">
+                 padding:var(--space-3);border:1px solid var(--border-color);
+                 border-radius:8px;margin-bottom:var(--space-2);cursor:pointer">
             <input type="radio" name="availRoom" value="${r.id}"
                    data-price="${r.price_per_night}" data-num="${r.room_number}" />
             <span>
               <strong>Room ${r.room_number}</strong> — ${r.type}
-              &nbsp;<span class="badge badge-neutral">${r.capacity} guests max</span>
-              <br><small style="color:var(--color-text-muted)">₹${Number(r.price_per_night || 0).toLocaleString('en-IN')}/night</small>
+              &nbsp;<span class="type-pill type-pill-single">${r.capacity} guests max</span>
+              <br><small style="color:var(--ink-muted)">₹${Number(r.price_per_night || 0).toLocaleString('en-IN')}/night</small>
             </span>
           </label>
         `).join('')}
-        <div class="modal-footer" style="border-top:1px solid var(--color-border);margin-top:var(--space-4)">
+        <div class="modal-footer" style="margin:16px -24px 0 -24px">
           <button type="button" class="btn btn-ghost close-modal" data-close>Cancel</button>
           <button type="button" class="btn btn-primary" id="goStep2Btn">Next: Guest Info →</button>
         </div>
@@ -409,7 +430,7 @@
         });
       }
     } catch (err) {
-      availDiv.innerHTML = `<p style="color:var(--color-danger)">Error: ${err.message}</p>`;
+      availDiv.innerHTML = `<p style="color:var(--danger)">Error: ${err.message}</p>`;
     }
   }
 
@@ -431,17 +452,16 @@
     if (!bodyEl) return;
 
     bodyEl.innerHTML = `
-      <!-- Price summary -->
-      <div style="background:var(--color-bg);padding:var(--space-4) var(--space-6);
-                  border-bottom:1px solid var(--color-border);font-size:var(--text-sm)">
+      <div style="background:var(--bg-subtle);padding:14px 24px;
+                  border-bottom:1px solid var(--border-color);font-size:0.875rem">
         Room ${bookingDraft.room_number} &nbsp;·&nbsp;
         ${fmtDate(bookingDraft.check_in)} → ${fmtDate(bookingDraft.check_out)}
         &nbsp;·&nbsp; ${nights} night${nights !== 1 ? 's' : ''}
         &nbsp;·&nbsp; <strong>${rupees(total)}</strong> (incl. 12% tax)
       </div>
 
-      <div style="padding:var(--space-5) var(--space-6)">
-        <p style="margin-bottom:var(--space-4);color:var(--color-text-muted);font-size:var(--text-sm)">
+      <div style="padding:var(--space-5) var(--space-6) 0 var(--space-6)">
+        <p style="margin-bottom:var(--space-4);color:var(--ink-muted);font-size:0.875rem">
           Enter guest email — if already a customer, their details will be reused.
         </p>
         <div class="form-group">
@@ -465,7 +485,7 @@
           </select>
         </div>
         <div id="step2Error" class="auth-error" style="display:none"></div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="margin:20px -24px 0 -24px">
           <button type="button" class="btn btn-ghost" id="backToStep1Btn">← Back</button>
           <button type="submit" class="btn btn-primary" id="confirmBookingBtn">Confirm Booking</button>
         </div>
@@ -520,7 +540,6 @@
     }
   }
 
-  /* Expose helpers referenced globally */
   window.renderStep1       = renderStep1;
   window.closeBookingModal = closeBookingModal;
 
@@ -539,15 +558,15 @@
         bodyEl.innerHTML = `
           <div style="padding:var(--space-5) var(--space-6)">
             <dl class="detail-dl">
-              <dt>Booking Code</dt>  <dd><code>${b.booking_code || '—'}</code></dd>
-              <dt>Status</dt>        <dd>${statusBadge(b.status)}</dd>
-              <dt>Guest</dt>         <dd>${b.customer_name || b.customer_id || '—'}</dd>
+              <dt>Booking Code</dt>  <dd><span class="booking-code-badge">${b.booking_code || '—'}</span></dd>
+              <dt>Status</dt>        <dd>${statusPill(b.status)}</dd>
+              <dt>Guest</dt>         <dd style="font-weight:600">${b.customer_name || b.customer_id || '—'}</dd>
               <dt>Room</dt>          <dd>Room ${b.room_number || b.room_id || '—'} (${b.room_type || ''})</dd>
               <dt>Check-in</dt>      <dd>${fmtDate(b.check_in)}</dd>
               <dt>Check-out</dt>     <dd>${fmtDate(b.check_out)}</dd>
               <dt>Nights</dt>        <dd>${nights}</dd>
               <dt>Guests</dt>        <dd>${b.guests ?? 1}</dd>
-              <dt>Total</dt>         <dd>${rupees(b.total_amount)}</dd>
+              <dt>Total</dt>         <dd><span class="price-tabular">${rupees(b.total_amount)}</span></dd>
               <dt>Created</dt>       <dd>${fmtDate(b.created_at)}</dd>
             </dl>
           </div>

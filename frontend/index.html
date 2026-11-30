@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Zayra — Admin Portal</title>
 
+  <!-- Inline Wave-Z Favicon (Midnight Sapphire & Gold) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M13 17C21 9 35 15 50 11' stroke='%23F8FAFC' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M16 21C25 14 38 19 50 12' stroke='%23D97706' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M50 12C41 26 26 30 14 51' stroke='%23F59E0B' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M14 51C26 44 39 51 51 45' stroke='%23F8FAFC' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+
   <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -297,26 +300,63 @@
 
     <!-- Page sections — only one shown at a time by router.js -->
     <section id="page-dashboard"  class="page active">
-      <h1>Dashboard</h1>
+      <div class="page-header">
+        <div class="page-header-text">
+          <h1>Dashboard</h1>
+          <p class="page-subtitle">Overview of occupancy, revenue, and recent reservations.</p>
+        </div>
+      </div>
       <div class="stats-grid">
-        <div class="stat-card card">
-          <div class="stat-icon">📋</div>
-          <div class="stat-label">Total Bookings</div>
+        <div class="stat-card kpi-indigo">
+          <div class="stat-card-top">
+            <span class="stat-label">Total Bookings</span>
+            <span class="stat-icon-badge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </span>
+          </div>
           <div class="stat-value" id="dashboard-total-bookings">0</div>
         </div>
-        <div class="stat-card card">
-          <div class="stat-icon">💰</div>
-          <div class="stat-label">Total Revenue</div>
+        <div class="stat-card kpi-gold">
+          <div class="stat-card-top">
+            <span class="stat-label">Total Revenue</span>
+            <span class="stat-icon-badge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </span>
+          </div>
           <div class="stat-value" id="dashboard-total-revenue">₹0</div>
         </div>
-        <div class="stat-card card">
-          <div class="stat-icon">🛏️</div>
-          <div class="stat-label">Available Rooms</div>
+        <div class="stat-card kpi-emerald">
+          <div class="stat-card-top">
+            <span class="stat-label">Available Rooms</span>
+            <span class="stat-icon-badge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 4v16"/>
+                <path d="M2 8h18a2 2 0 0 1 2 2v10"/>
+                <path d="M2 17h20"/>
+                <path d="M6 8v4"/>
+              </svg>
+            </span>
+          </div>
           <div class="stat-value" id="dashboard-available-rooms">0</div>
         </div>
-        <div class="stat-card card">
-          <div class="stat-icon">✅</div>
-          <div class="stat-label">Confirmed Stays</div>
+        <div class="stat-card kpi-sky">
+          <div class="stat-card-top">
+            <span class="stat-label">Confirmed Stays</span>
+            <span class="stat-icon-badge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </span>
+          </div>
           <div class="stat-value" id="dashboard-confirmed-stays">0</div>
         </div>
       </div>
@@ -324,8 +364,17 @@
 
     <section id="page-rooms"      class="page">
       <div class="page-header">
-        <h1>Rooms</h1>
-        <button type="button" class="btn btn-primary" id="btnAddRoom">+ Add Room</button>
+        <div class="page-header-text">
+          <h1>Rooms</h1>
+          <p class="page-subtitle">Manage room inventory, pricing, capacity, and maintenance status.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-action-add" id="btnAddRoom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Add Room</span>
+        </button>
       </div>
 
       <!-- Filters -->
@@ -345,7 +394,7 @@
       </div>
 
       <!-- Table -->
-      <div class="card" style="margin-top:var(--space-4)">
+      <div class="card table-card">
         <div class="table-wrapper" id="roomsTableWrap">
           <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
         </div>
@@ -356,7 +405,12 @@
         <div class="modal room-modal">
           <div class="modal-header">
             <h2 id="roomModalTitle">Add Room</h2>
-            <button type="button" class="btn btn-ghost close-modal" id="closeRoomModal" data-close aria-label="Close modal">✕</button>
+            <button type="button" class="btn btn-ghost close-modal" id="closeRoomModal" data-close aria-label="Close modal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           </div>
           <form id="room-form">
             <input type="hidden" id="roomId" />
@@ -409,8 +463,17 @@
 
     <section id="page-customers"  class="page">
       <div class="page-header">
-        <h1>Customers</h1>
-        <button type="button" class="btn btn-primary" id="btnAddCustomer">+ Add Customer</button>
+        <div class="page-header-text">
+          <h1>Customers</h1>
+          <p class="page-subtitle">View registered guests, contact details, and verification records.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-action-add" id="btnAddCustomer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Add Customer</span>
+        </button>
       </div>
 
       <!-- Search bar -->
@@ -421,7 +484,7 @@
       </div>
 
       <!-- Table -->
-      <div class="card" style="margin-top:var(--space-4)">
+      <div class="card table-card">
         <div class="table-wrapper" id="customersTableWrap">
           <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
         </div>
@@ -432,9 +495,14 @@
         <div class="modal">
           <div class="modal-header">
             <h2 id="customerModalTitle">Add Customer</h2>
-            <button type="button" class="btn btn-ghost close-modal" id="closeCustomerModal" data-close aria-label="Close modal">✕</button>
+            <button type="button" class="btn btn-ghost close-modal" id="closeCustomerModal" data-close aria-label="Close modal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           </div>
-          <form id="customer-form" style="padding:var(--space-5) var(--space-6)">
+          <form id="customer-form" style="padding:var(--space-5) var(--space-6) 0 var(--space-6)">
             <input type="hidden" id="customerId" />
             <div class="form-group">
               <label class="form-label">Full Name *</label>
@@ -453,7 +521,7 @@
               <input class="form-input" id="custId" placeholder="Aadhaar / PAN / Passport number" />
             </div>
             <div id="customerFormError" class="auth-error" style="display:none"></div>
-            <div class="modal-footer">
+            <div class="modal-footer" style="margin:20px -24px 0 -24px">
               <button type="button" class="btn btn-ghost close-modal" id="cancelCustomerModal" data-close>Cancel</button>
               <button type="submit" class="btn btn-primary" id="customerSubmitBtn">Save</button>
             </div>
@@ -464,8 +532,17 @@
 
     <section id="page-bookings"   class="page">
       <div class="page-header">
-        <h1>Bookings</h1>
-        <button type="button" class="btn btn-primary" id="btnAddBooking">+ New Booking</button>
+        <div class="page-header-text">
+          <h1>Reservations</h1>
+          <p class="page-subtitle">Track check-ins, manage availability, and process confirmations or cancellations.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-action-add" id="btnAddBooking">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>New Booking</span>
+        </button>
       </div>
 
       <!-- Filters -->
@@ -483,7 +560,7 @@
       </div>
 
       <!-- Table -->
-      <div class="card" style="margin-top:var(--space-4)">
+      <div class="card table-card">
         <div class="table-wrapper" id="bookingsTableWrap">
           <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
         </div>
@@ -494,7 +571,12 @@
         <div class="modal modal-lg">
           <div class="modal-header">
             <h2 id="bookingModalTitle">New Booking — Step 1: Dates &amp; Room</h2>
-            <button type="button" class="btn btn-ghost close-modal" id="closeBookingModal" data-close aria-label="Close modal">✕</button>
+            <button type="button" class="btn btn-ghost close-modal" id="closeBookingModal" data-close aria-label="Close modal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           </div>
           <form id="booking-form">
             <div id="bookingModalBody"></div>
@@ -507,7 +589,12 @@
         <div class="modal">
           <div class="modal-header">
             <h2>Booking Detail</h2>
-            <button type="button" class="btn btn-ghost close-modal" id="closeDetailModal" data-close aria-label="Close modal">✕</button>
+            <button type="button" class="btn btn-ghost close-modal" id="closeDetailModal" data-close aria-label="Close modal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           </div>
           <div id="detailModalBody"></div>
         </div>
@@ -515,8 +602,12 @@
     </section>
 
     <section id="page-payments"   class="page">
-      <h1>Payments</h1>
-      <p class="hint">Payment records page coming soon.</p>
+      <div class="page-header">
+        <div class="page-header-text">
+          <h1>Payments</h1>
+          <p class="page-subtitle">Monitor collected revenue, payment methods, and processed refunds.</p>
+        </div>
+      </div>
     </section>
 
   </main>

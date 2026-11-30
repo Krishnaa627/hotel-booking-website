@@ -13,7 +13,8 @@
   let allCustomers = [];
   let isWired = false;
 
-  /* ── Date helper ─────────────────────────────────────────── */
+  /* ── Helpers ─────────────────────────────────────────────── */
+
   function fmtDate(iso) {
     if (!iso) return '—';
     const d = new Date(iso);
@@ -21,6 +22,24 @@
     return d.toLocaleDateString('en-IN', {
       day: '2-digit', month: 'short', year: 'numeric',
     });
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'G').trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  function avatarTintClass(name) {
+    const tints = ['avatar-indigo', 'avatar-gold', 'avatar-emerald', 'avatar-slate'];
+    const str = String(name || '');
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return tints[hash % tints.length];
   }
 
   /* ── Ensure markup exists if missing ─────────────────────── */
@@ -32,32 +51,43 @@
     if (!document.getElementById('modal-customer') || !document.getElementById('btnAddCustomer')) {
       section.innerHTML = `
         <div class="page-header">
-          <h1>Customers</h1>
-          <button type="button" class="btn btn-primary" id="btnAddCustomer">+ Add Customer</button>
+          <div class="page-header-text">
+            <h1>Customers</h1>
+            <p class="page-subtitle">View registered guests, contact details, and verification records.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-action-add" id="btnAddCustomer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add Customer</span>
+          </button>
         </div>
 
-        <!-- Search bar -->
         <div class="filter-bar card">
           <input class="form-input" id="customerSearch" placeholder="Search by name, email or phone…" style="flex:1" />
           <button type="button" class="btn btn-secondary" id="searchBtn">Search</button>
           <button type="button" class="btn btn-ghost"     id="clearSearchBtn">Clear</button>
         </div>
 
-        <!-- Table -->
-        <div class="card" style="margin-top:var(--space-4)">
+        <div class="card table-card">
           <div class="table-wrapper" id="customersTableWrap">
-            <p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>
+            <p style="padding:var(--space-4);color:var(--ink-muted)">Loading…</p>
           </div>
         </div>
 
-        <!-- Modal -->
         <div class="modal-backdrop" id="modal-customer" style="display:none">
           <div class="modal">
             <div class="modal-header">
               <h2 id="customerModalTitle">Add Customer</h2>
-              <button type="button" class="btn btn-ghost close-modal" id="closeCustomerModal" data-close aria-label="Close modal">✕</button>
+              <button type="button" class="btn btn-ghost close-modal" id="closeCustomerModal" data-close aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
             </div>
-            <form id="customer-form" style="padding:var(--space-5) var(--space-6)">
+            <form id="customer-form" style="padding:var(--space-5) var(--space-6) 0 var(--space-6)">
               <input type="hidden" id="customerId" />
               <div class="form-group">
                 <label class="form-label">Full Name *</label>
@@ -76,7 +106,7 @@
                 <input class="form-input" id="custId" placeholder="Aadhaar / PAN / Passport number" />
               </div>
               <div id="customerFormError" class="auth-error" style="display:none"></div>
-              <div class="modal-footer">
+              <div class="modal-footer" style="margin:20px -24px 0 -24px">
                 <button type="button" class="btn btn-ghost close-modal" id="cancelCustomerModal" data-close>Cancel</button>
                 <button type="submit" class="btn btn-primary" id="customerSubmitBtn">Save</button>
               </div>
@@ -127,7 +157,7 @@
   async function fetchCustomers(search = '') {
     const wrap = document.getElementById('customersTableWrap');
     if (!wrap) return;
-    wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted)">Loading…</p>';
+    wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--ink-muted)">Loading…</p>';
 
     try {
       const qs = search ? '?search=' + encodeURIComponent(search) : '';
@@ -135,7 +165,7 @@
       allCustomers = Array.isArray(res?.data) ? res.data : [];
       renderTable(allCustomers);
     } catch (err) {
-      wrap.innerHTML = `<p style="color:var(--color-danger);padding:var(--space-4)">Error: ${err.message}</p>`;
+      wrap.innerHTML = `<p style="color:var(--danger);padding:var(--space-4)">Error: ${err.message}</p>`;
     }
   }
 
@@ -144,22 +174,37 @@
     if (!wrap) return;
 
     if (!customers.length) {
-      wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--color-text-muted)">No customers found.</p>';
+      wrap.innerHTML = '<p style="padding:var(--space-4);color:var(--ink-muted)">No customers found.</p>';
       return;
     }
 
-    const rows = customers.map(c => {
-      const safeName = String(c.full_name || 'Guest').replace(/'/g, "\\'");
+    const editSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+    const trashSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
+    const rows = customers.map((c, idx) => {
+      const name     = c.full_name || 'Guest';
+      const safeName = String(name).replace(/'/g, "\\'");
+      const initials = getInitials(name);
+      const tintCls  = avatarTintClass(name);
+      const idProof  = c.id_proof ? `<span class="id-proof-tag">${c.id_proof}</span>` : '—';
+
       return `
-        <tr>
-          <td>${c.full_name || '—'}</td>
-          <td>${c.email || '—'}</td>
+        <tr style="--row-index:${idx}">
+          <td>
+            <div class="guest-cell">
+              <span class="guest-avatar ${tintCls}" aria-hidden="true">${initials}</span>
+              <span style="font-weight:600">${name}</span>
+            </div>
+          </td>
+          <td style="color:var(--ink-secondary)">${c.email || '—'}</td>
           <td>${c.phone || '—'}</td>
-          <td>${c.id_proof || '—'}</td>
+          <td>${idProof}</td>
           <td>${fmtDate(c.created_at)}</td>
           <td>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="editCustomer(${c.id})">Edit</button>
-            <button type="button" class="btn btn-danger   btn-sm" onclick="deleteCustomer(${c.id},'${safeName}')">Delete</button>
+            <div class="table-actions">
+              <button type="button" class="btn-tbl btn-tbl-view" onclick="editCustomer(${c.id})">${editSvg}<span>Edit</span></button>
+              <button type="button" class="btn-tbl btn-tbl-danger" onclick="deleteCustomer(${c.id},'${safeName}')">${trashSvg}<span>Delete</span></button>
+            </div>
           </td>
         </tr>
       `;
@@ -263,7 +308,7 @@
     }
   }
 
-  /* ── Edit / Delete (inline onclick) ─────────────────────── */
+  /* ── Edit / Delete ───────────────────────────────────────── */
 
   window.editCustomer = function (id) {
     const c = allCustomers.find(x => x.id === id);

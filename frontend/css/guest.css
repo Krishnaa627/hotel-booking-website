@@ -101,6 +101,22 @@ body.zayra-guest-body {
   height: 30px;
   color: #F8FAFC;
   flex-shrink: 0;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes zayraLogoDraw {
+  from { stroke-dashoffset: 140; opacity: 0.35; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.z-brand-svg path {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 0;
+  animation: zayraLogoDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.z-brand:hover .z-brand-svg {
+  transform: scale(1.06);
 }
 
 .z-brand-text {
@@ -1521,26 +1537,131 @@ body.zayra-guest-body {
   text-decoration: none;
 }
 
-/* Toast Notification */
-#toast {
+/* Toast Notification (Gold-Timer Midnight Sapphire Card) */
+@keyframes zToastCountdown {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+#toast,
+.z-toast {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background: var(--z-navy);
-  color: #FFFFFF;
-  padding: 12px 18px;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid #1E293B;
+  border-radius: 10px;
+  padding: 13px 40px 16px 14px;
+  min-width: 260px;
+  max-width: 380px;
   box-shadow: var(--z-shadow-lg);
+  font-family: var(--z-font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transform: translateY(16px) scale(0.96);
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 9999;
+  overflow: hidden;
 }
 
-#toast.show { opacity: 1; }
-#toast.error, #toast.toast-error { background: var(--z-rose); }
+#toast.show,
+.z-toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.z-toast-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toast-icon { flex-shrink: 0; }
+.toast-icon-success { color: #34D399; }
+.toast-icon-error   { color: #FB7185; }
+.toast-icon-info    { color: #F59E0B; }
+
+.z-toast-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.z-toast-close:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.z-toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: #F59E0B;
+  animation: zToastCountdown 3400ms linear forwards;
+}
+
+/* Skeleton Shimmer, Card Top-Edge Accent Sweep & Spring Modal */
+@keyframes skeletonShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+.z-room-card,
+.z-glance-card {
+  position: relative;
+}
+
+.z-room-card::before,
+.z-glance-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #4F46E5, #F59E0B);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 4;
+}
+
+.z-room-card:hover::before,
+.z-glance-card:hover::before {
+  transform: scaleX(1);
+}
+
+.z-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.z-modal-card {
+  animation: zModalIn 240ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
 
 /* ── 12. Responsive Breakpoints ──────────────────────────── */
 @media (max-width: 1024px) {
@@ -1603,11 +1724,20 @@ body.zayra-guest-body {
   .reveal-pending,
   .reveal-in,
   .z-modal-card,
-  .z-manage-card {
+  .z-manage-card,
+  .z-brand-svg path,
+  .skeleton-shimmer,
+  .z-toast-progress {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
     animation: none !important;
+  }
+  .z-room-card::before,
+  .z-glance-card::before,
+  .z-btn,
+  .z-brand-svg {
+    transition: none !important;
   }
 }
 

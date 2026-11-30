@@ -21,6 +21,7 @@ def create_app():
     )
 
     app.secret_key = config.SECRET_KEY
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
     # Use custom JSON provider to serialize dates and decimals cleanly
     app.json_provider_class = CustomJSONProvider
@@ -28,6 +29,19 @@ def create_app():
 
     # Allow CORS with credentials for local testing
     CORS(app, supports_credentials=True)
+
+    @app.after_request
+    def add_no_cache_headers(response):
+        mimetype = (response.mimetype or "").lower()
+        path = (request.path or "").lower()
+        if (
+            mimetype in ("text/html", "text/css", "application/javascript", "text/javascript")
+            or path.endswith((".html", ".css", ".js"))
+        ):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+        return response
 
     # Register blueprints (each handles a section of /api/ routes)
     app.register_blueprint(rooms_bp)

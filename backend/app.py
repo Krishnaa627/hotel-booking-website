@@ -57,7 +57,7 @@ def create_app():
             return error_response("Resource not found", 404)
         if request.path == "/favicon.ico":
             return ("", 204)
-        return app.send_static_file("guest.html")
+        return app.send_static_file("index.html")
 
     @app.errorhandler(405)
     def handle_method_not_allowed(e):
@@ -81,7 +81,7 @@ def create_app():
     def admin_frontend():
         return app.send_static_file("admin.html")
 
-    # Catch-all: serve static assets and use the storefront as the fallback.
+    # Catch-all: serve static assets and use the opening page as the fallback.
     @app.route("/", defaults={"path": ""})
     @app.route("/<path:path>")
     def serve_frontend(path):
@@ -92,10 +92,10 @@ def create_app():
             return ("", 204)
         if path.startswith("api/"):
             abort(404)
-        # If static file exists, let Flask serve it, otherwise the storefront.
+        # If static file exists, let Flask serve it, otherwise the opening page.
         if os.path.exists(os.path.join(app.static_folder, path)) and path:
             return app.send_static_file(path)
-        return app.send_static_file("guest.html")
+        return app.send_static_file("index.html")
 
     return app
 

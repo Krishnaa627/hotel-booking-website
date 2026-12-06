@@ -992,7 +992,10 @@
       else if (location.hash === '#book' || location.hash.startsWith('#section-')) switchTab('viewBook', false);
     });
     document.querySelectorAll('[data-offer-filter]').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-offer-filter]').forEach(item => item.classList.toggle('active', item === btn));
+      document.querySelectorAll('[data-offer-filter]').forEach(item => {
+        item.classList.toggle('active', item === btn);
+        item.setAttribute('aria-pressed', String(item === btn));
+      });
       document.querySelectorAll('[data-offer]').forEach(card => { card.hidden = btn.dataset.offerFilter !== 'all' && card.dataset.offer !== btn.dataset.offerFilter; });
     }));
     document.querySelectorAll('[data-copy-code]').forEach(btn => btn.addEventListener('click', async () => {

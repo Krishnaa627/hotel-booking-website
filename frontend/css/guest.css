@@ -2037,6 +2037,16 @@ html.js-anim-ready .z-reveal.is-revealed {
   .z-search-grid .z-input, .z-search-grid .z-select { border: 0; padding: 0; height: 36px; font-weight: 700; }
   .z-search-grid .z-input:focus, .z-search-grid .z-select:focus { box-shadow: none; outline: 2px solid var(--z-indigo); outline-offset: 2px; }
   .z-field-hint { color: var(--z-muted); font-size: .75rem; min-height: 1.2em; }
+  .z-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .z-date-roller-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .z-date-roller-display { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; color: var(--z-ink); font-size: .7rem; white-space: nowrap; }
+  .z-date-roller-display .z-odo-viewport { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; font-weight: 700; }
+  .z-date-steps { display: flex; flex: none; gap: 4px; }
+  .z-date-steps button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #E2E8F0; border-radius: 6px; background: #F8FAFC; color: #475569; cursor: pointer; }
+  .z-date-steps button:hover:not(:disabled) { color: #4338CA; border-color: #4F46E5; }
+  .z-date-steps button:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+  .z-date-steps button:disabled { opacity: .4; cursor: not-allowed; }
+  .z-date-steps svg { width: 16px; height: 16px; }
   .z-search-grid > button { height: auto; border-radius: 0 13px 13px 0; padding: 0 30px; }
   .z-guest-field { position: relative; }
   .z-guest-trigger { cursor: pointer; text-align: left; }

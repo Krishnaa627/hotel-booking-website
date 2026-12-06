@@ -539,19 +539,35 @@
     updateDateHints();
     DOM.searchCheckIn.addEventListener('change', () => {
       const selectedIn = DOM.searchCheckIn.value;
-      if (!selectedIn) return;
-      const nextDay = new Date(`${selectedIn}T00:00:00`);
-      nextDay.setDate(nextDay.getDate() + 1);
-      const nextDayStr = formatDateIso(nextDay);
-      DOM.searchCheckOut.min = nextDayStr;
-      if (DOM.searchCheckOut.value <= selectedIn) {
-        DOM.searchCheckOut.value = nextDayStr;
+      if (selectedIn) {
+        const nextDay = new Date(`${selectedIn}T00:00:00`);
+        nextDay.setDate(nextDay.getDate() + 1);
+        const nextDayStr = formatDateIso(nextDay);
+        DOM.searchCheckOut.min = nextDayStr;
+        if (DOM.searchCheckOut.value <= selectedIn) {
+          DOM.searchCheckOut.value = nextDayStr;
+        }
       }
       updateDateHints();
     });
 
     DOM.searchCheckOut.addEventListener('change', () => {
       updateDateHints();
+    });
+
+    document.querySelectorAll('[data-date-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.dateStep);
+        if (!input.value) return;
+        const date = new Date(`${input.value}T00:00:00`);
+        date.setDate(date.getDate() + Number(button.dataset.direction));
+        const next = formatDateIso(date);
+        if ((input.min && next < input.min) || (input.max && next > input.max)) return;
+        input.value = next;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        document.getElementById('dateStepStatus').textContent =
+          `Check-in ${formatHumanDate(DOM.searchCheckIn.value)}; check-out ${formatHumanDate(DOM.searchCheckOut.value)}.`;
+      });
     });
 
     DOM.searchType.addEventListener('change', () => {
@@ -561,6 +577,25 @@
 
   function updateDateHints() {
     const weekday = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long' }) : '';
+    [
+      [DOM.searchCheckIn, 'checkInNumber', 'checkInMonth'],
+      [DOM.searchCheckOut, 'checkOutNumber', 'checkOutMonth'],
+    ].forEach(([input, numberId, monthId]) => {
+      const number = document.getElementById(numberId);
+      const month = document.getElementById(monthId);
+      const previous = number.dataset.dateValue;
+      const value = input.value;
+      rollOdometer(number, value ? value.slice(-2) : '--', previous && value < previous ? -1 : 1);
+      number.dataset.dateValue = value;
+      month.textContent = value
+        ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
+        : '';
+      document.querySelectorAll(`[data-date-step="${input.id}"]`).forEach(button => {
+        button.disabled = !value || (button.dataset.direction === '-1'
+          ? Boolean(input.min && value <= input.min)
+          : value >= (input.max || '9999-12-31'));
+      });
+    });
     document.getElementById('checkInDay').textContent = weekday(DOM.searchCheckIn.value);
     const nights = calculateNights(DOM.searchCheckIn.value, DOM.searchCheckOut.value);
     if (DOM.checkOutWeekday && DOM.nightsCount && DOM.nightsUnit) {

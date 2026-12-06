@@ -4,7 +4,7 @@
       const scenes=[...document.querySelectorAll('.scene')],photos=[...document.querySelectorAll('.photo')],links=[...document.querySelectorAll('[data-chapter]')];
       const motion=matchMedia('(prefers-reduced-motion: reduce)'),layout=matchMedia('(min-width: 701px) and (min-height: 580px)');
       const scrub=document.getElementById('scrub'),number=document.getElementById('number'),label=document.getElementById('dock-label'),watermark=document.getElementById('watermark');
-      const curtain=document.querySelector('.curtain'),replay=document.getElementById('replay'),footerReplay=document.getElementById('footer-replay');
+      const curtain=document.querySelector('.curtain');
       const names=['THE ZAYRA','MOMENTS','THE ROOMS','ARRIVAL'];
       // Photo positions are percentages of the stage, interpolated continuously between scenes.
       const poses=[
@@ -21,8 +21,8 @@
         curtain.classList.remove('is-closed','is-opening');
         if(motion.matches)return;
         curtain.classList.add('is-closed');
-        timers.push(setTimeout(()=>{curtain.classList.add('is-opening');curtain.classList.remove('is-closed')},650));
-        timers.push(setTimeout(()=>curtain.classList.remove('is-opening'),1700));
+        timers.push(setTimeout(()=>{curtain.classList.add('is-opening');curtain.classList.remove('is-closed')},2200));
+        timers.push(setTimeout(()=>curtain.classList.remove('is-opening'),3000));
       }
       function show(index){
         if(index===active)return;
@@ -61,7 +61,6 @@
         window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+clamp(p)*distance,behavior});
       }
       root.classList.add('js');
-      footerReplay.hidden=false;
       update();playCurtain();
       window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('focusout',schedule);
       motion.addEventListener('change',()=>{playCurtain();schedule()});layout.addEventListener('change',schedule);
@@ -72,5 +71,4 @@
         jump(Number(link.dataset.chapter)/3,'smooth');
       }));
       scrub.addEventListener('input',()=>jump(Number(scrub.value)/1000,'auto'));
-      [replay,footerReplay].forEach(button=>button.addEventListener('click',()=>{if(animated())jump(0,'auto');else window.scrollTo({top:0,behavior:'auto'});playCurtain()}));
     })();

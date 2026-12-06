@@ -50,15 +50,18 @@
     viewManage: document.getElementById('viewManage'),
 
     searchForm: document.getElementById('searchForm'),
-    searchCheckIn: document.getElementById('searchCheckIn'),
-    searchCheckOut: document.getElementById('searchCheckOut'),
+    searchCheckIn: document.getElementById('checkInInput'),
+    searchCheckOut: document.getElementById('checkOutInput'),
     searchGuests: document.getElementById('searchGuests'),
     searchType: document.getElementById('searchType'),
     searchSubmitBtn: document.getElementById('searchSubmitBtn'),
     searchAlert: document.getElementById('searchAlert'),
-    guestBtnCount: document.getElementById('guestBtnCount'),
-    guestBtnUnit: document.getElementById('guestBtnUnit'),
     guestCount: document.getElementById('guestCount'),
+    guestLabelWord: document.getElementById('guestLabelWord'),
+    guestTierSub: document.getElementById('guestTierSub'),
+    roomTierTrigger: document.getElementById('roomTierTrigger'),
+    roomTierMenu: document.getElementById('roomTierMenu'),
+    roomTierSub: document.getElementById('roomTierSub'),
     checkOutWeekday: document.getElementById('checkOutWeekday'),
     nightsCount: document.getElementById('nightsCount'),
     nightsUnit: document.getElementById('nightsUnit'),
@@ -303,6 +306,8 @@
     if (!el) return;
     const nextStr = String(nextText);
     const prevStr = el.dataset.odoVal;
+    const generation = Number(el.dataset.odoGeneration || 0) + 1;
+    el.dataset.odoGeneration = String(generation);
 
     if (prefersReducedMotion || prevStr === undefined || prevStr === nextStr) {
       el.dataset.odoVal = nextStr;
@@ -317,8 +322,7 @@
 
     el.dataset.odoVal = nextStr;
     el.querySelectorAll('.z-odo-exit').forEach(node => node.remove());
-
-    const currentSlot = el.querySelector('.z-odo-slot');
+    const currentSlot = el.querySelector('.z-odo-slot:not(.z-odo-exit)');
     const enterStart = direction >= 0 ? 'translateY(105%)' : 'translateY(-105%)';
     const exitEnd = direction >= 0 ? 'translateY(-105%)' : 'translateY(105%)';
 
@@ -336,6 +340,7 @@
 
     void el.offsetWidth;
     requestAnimationFrame(() => {
+      if (Number(el.dataset.odoGeneration) !== generation) return;
       if (currentSlot) {
         currentSlot.style.transform = exitEnd;
         currentSlot.style.opacity = '0';
@@ -372,9 +377,13 @@
       const clearEntrance = () => {
         if (!DOM.heroSearchCard) return;
         DOM.heroSearchCard.classList.remove('z-search-entrance');
+        DOM.heroSearchCard.style.removeProperty('transform');
+        DOM.heroSearchCard.style.removeProperty('opacity');
         DOM.heroSearchCard.style.willChange = 'auto';
       };
-      DOM.heroSearchCard.addEventListener('animationend', clearEntrance, { once: true });
+      DOM.heroSearchCard.addEventListener('animationend', event => {
+        if (event.target === DOM.heroSearchCard) clearEntrance();
+      }, { once: true });
       setTimeout(clearEntrance, 1000);
     }
   }
@@ -570,7 +579,22 @@
       });
     });
 
+    document.querySelectorAll('[data-open-picker]').forEach(button => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.openPicker);
+        if (!input) return;
+        if (typeof input.showPicker === 'function') {
+          input.showPicker();
+          return;
+        }
+        input.focus();
+        input.click();
+      });
+    });
+
     DOM.searchType.addEventListener('change', () => {
+      syncRoomTier(DOM.searchType.value);
+      state.roomType = DOM.searchType.value;
       syncQuickFilterPills(DOM.searchType.value);
     });
   }
@@ -578,9 +602,9 @@
   function updateDateHints() {
     const weekday = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long' }) : '';
     [
-      [DOM.searchCheckIn, 'checkInNumber', 'checkInMonth'],
-      [DOM.searchCheckOut, 'checkOutNumber', 'checkOutMonth'],
-    ].forEach(([input, numberId, monthId]) => {
+      [DOM.searchCheckIn, 'checkInDay', 'checkInMonthYr', 'checkInWeekday'],
+      [DOM.searchCheckOut, 'checkOutDay', 'checkOutMonthYr', 'checkOutWeekday'],
+    ].forEach(([input, numberId, monthId, weekdayId]) => {
       const number = document.getElementById(numberId);
       const month = document.getElementById(monthId);
       const previous = number.dataset.dateValue;
@@ -588,24 +612,21 @@
       rollOdometer(number, value ? value.slice(-2) : '--', previous && value < previous ? -1 : 1);
       number.dataset.dateValue = value;
       month.textContent = value
-        ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
-        : '';
+        ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }).replace(' ', " '")
+        : '---';
+      document.getElementById(weekdayId).textContent = weekday(value);
       document.querySelectorAll(`[data-date-step="${input.id}"]`).forEach(button => {
         button.disabled = !value || (button.dataset.direction === '-1'
           ? Boolean(input.min && value <= input.min)
           : value >= (input.max || '9999-12-31'));
       });
     });
-    document.getElementById('checkInDay').textContent = weekday(DOM.searchCheckIn.value);
     const nights = calculateNights(DOM.searchCheckIn.value, DOM.searchCheckOut.value);
     if (DOM.checkOutWeekday && DOM.nightsCount && DOM.nightsUnit) {
-      DOM.checkOutWeekday.textContent = weekday(DOM.searchCheckOut.value);
       const dir = nights < state.lastNightsCount ? -1 : 1;
       rollOdometer(DOM.nightsCount, nights, dir);
-      DOM.nightsUnit.textContent = nights === 1 ? 'night' : 'nights';
+      DOM.nightsUnit.textContent = nights === 1 ? 'Night' : 'Nights';
       state.lastNightsCount = nights;
-    } else {
-      document.getElementById('checkOutDay').textContent = `${weekday(DOM.searchCheckOut.value)} · ${nights} night${nights === 1 ? '' : 's'}`;
     }
   }
 
@@ -614,6 +635,41 @@
     DOM.quickTypeFilters.querySelectorAll('.z-filter-pill').forEach(pill => {
       pill.classList.toggle('active', (pill.dataset.type || '') === (selectedType || ''));
     });
+  }
+
+  const tierDetails = {
+    '': { label: 'All Suites & Rooms', sub: 'The Zayra · Main Wing' },
+    Single: { label: 'Single', sub: 'Solo Executive · 1 Guest' },
+    Double: { label: 'Double', sub: 'Classic Comfort · Up to 2' },
+    Deluxe: { label: 'Deluxe', sub: 'Panoramic View · Up to 2' },
+    Suite: { label: 'Suite', sub: 'Royal Sanctuary · Up to 4' },
+  };
+
+  function syncRoomTier(selectedType) {
+    const type = Object.prototype.hasOwnProperty.call(tierDetails, selectedType) ? selectedType : '';
+    const detail = tierDetails[type];
+    DOM.searchType.value = type;
+    state.roomType = type;
+    const value = DOM.roomTierTrigger && DOM.roomTierTrigger.querySelector('.z-sb-tier-val');
+    if (value) value.textContent = detail.label;
+    if (DOM.roomTierSub) DOM.roomTierSub.textContent = detail.sub;
+    document.querySelectorAll('[data-tier]').forEach(option => {
+      const active = option.dataset.tier === type;
+      option.classList.toggle('is-selected', active);
+      option.setAttribute('aria-selected', String(active));
+    });
+    syncQuickFilterPills(type);
+  }
+
+  function selectRoomType(type, renderRooms = true) {
+    syncRoomTier(type);
+    if (renderRooms) applyRoomFilters('filter');
+  }
+
+  function closeTierMenu() {
+    if (!DOM.roomTierMenu || !DOM.roomTierTrigger) return;
+    DOM.roomTierMenu.hidden = true;
+    DOM.roomTierTrigger.setAttribute('aria-expanded', 'false');
   }
 
   /* ── Tab Navigation ──────────────────────────────────────── */
@@ -770,15 +826,22 @@
   }
 
   function updateCategories(rooms) {
+    const rates = [];
     ['Single', 'Double', 'Deluxe', 'Suite'].forEach(type => {
       const matches = rooms.filter(room => room.type === type);
       const min = matches.length ? Math.min(...matches.map(room => Number(room.price_per_night))) : null;
       const formattedMin = min !== null ? formatWholeRupee(min) : null;
       const label = matches.length ? `From ${formattedMin} / night · ${matches.length} available` : 'No rooms available for this search';
-      document.querySelector(`[data-category-info="${type}"]`).textContent = label;
+      const categoryInfo = document.querySelector(`[data-category-info="${type}"]`);
+      if (categoryInfo) categoryInfo.textContent = label;
+      const tierRate = document.querySelector(`[data-tier-rate="${type}"]`);
+      if (tierRate) tierRate.textContent = formattedMin ? `From ${formattedMin}` : 'Unavailable';
       const option = DOM.searchType.querySelector(`option[value="${type}"]`);
       option.textContent = matches.length ? `${type} · from ${formattedMin}` : type;
+      if (min !== null) rates.push(min);
     });
+    const allRate = document.querySelector('[data-tier-rate=""]');
+    if (allRate) allRate.textContent = rates.length ? `From ${formatWholeRupee(Math.min(...rates))}` : 'Unavailable';
   }
 
   function applyRoomFilters(renderMode = 'filter') {
@@ -1379,13 +1442,12 @@
 
   function init() {
     if (DOM.nightsCount) DOM.nightsCount.dataset.odoVal = '1';
-    if (DOM.guestBtnCount) DOM.guestBtnCount.dataset.odoVal = '1';
     if (DOM.guestCount) DOM.guestCount.dataset.odoVal = '1';
     if (DOM.resultsCountNum) DOM.resultsCountNum.dataset.odoVal = '0';
 
     initDates();
-    const guestButton = document.getElementById('guestPopoverBtn');
-    const popover = document.getElementById('guestPopover');
+    syncRoomTier('');
+
     const setGuests = count => {
       const normalized = Math.max(1, Math.min(4, Number(count) || 1));
       const val = String(normalized);
@@ -1395,39 +1457,63 @@
       if (DOM.guestCount) {
         rollOdometer(DOM.guestCount, val, dir);
       }
-      if (DOM.guestBtnCount && DOM.guestBtnUnit) {
-        rollOdometer(DOM.guestBtnCount, val, dir);
-        DOM.guestBtnUnit.textContent = normalized === 1 ? 'Guest' : 'Guests';
-      } else {
-        guestButton.textContent = `${val} Guest${normalized === 1 ? '' : 's'}, 1 Room`;
+      if (DOM.guestLabelWord) DOM.guestLabelWord.textContent = normalized === 1 ? 'Guest' : 'Guests';
+      if (DOM.guestTierSub) {
+        DOM.guestTierSub.textContent = normalized === 1
+          ? '1 Room · Solo'
+          : normalized === 2
+            ? '1 Room · Leisure'
+            : '1 Room · Family';
       }
       state.lastGuestsCount = normalized;
-      document.getElementById('guestMinus').disabled = normalized === 1;
-      document.getElementById('guestPlus').disabled = normalized === 4;
-      document.querySelectorAll('[data-preset]').forEach(btn => {
-        const isActive = Number(btn.dataset.preset) === normalized;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', String(isActive));
-      });
+      document.getElementById('guestDecBtn').disabled = normalized === 1;
+      document.getElementById('guestIncBtn').disabled = normalized === 4;
+      document.getElementById('dateStepStatus').textContent =
+        `${normalized} guest${normalized === 1 ? '' : 's'}, 1 room.`;
     };
-    const closePopover = () => { popover.hidden = true; guestButton.setAttribute('aria-expanded', 'false'); };
-    guestButton.addEventListener('click', () => {
-      popover.hidden = !popover.hidden;
-      guestButton.setAttribute('aria-expanded', String(!popover.hidden));
-    });
-    document.getElementById('guestMinus').addEventListener('click', () => setGuests(Number(DOM.searchGuests.value) - 1));
-    document.getElementById('guestPlus').addEventListener('click', () => setGuests(Number(DOM.searchGuests.value) + 1));
-    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => setGuests(Number(btn.dataset.preset))));
-    document.querySelectorAll('[data-purpose]').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-purpose]').forEach(item => {
-        item.classList.toggle('active', item === btn);
-        item.setAttribute('aria-pressed', String(item === btn));
-      });
-    }));
-    document.getElementById('guestDone').addEventListener('click', closePopover);
-    document.addEventListener('click', e => { if (!e.target.closest('.z-guest-field')) closePopover(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopover(); });
+    document.getElementById('guestDecBtn').addEventListener('click', () => setGuests(Number(DOM.searchGuests.value) - 1));
+    document.getElementById('guestIncBtn').addEventListener('click', () => setGuests(Number(DOM.searchGuests.value) + 1));
     setGuests(1);
+
+    if (DOM.roomTierTrigger && DOM.roomTierMenu) {
+      DOM.roomTierTrigger.addEventListener('click', () => {
+        const opening = DOM.roomTierMenu.hidden;
+        DOM.roomTierMenu.hidden = !opening;
+        DOM.roomTierTrigger.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+          const selected = DOM.roomTierMenu.querySelector('.is-selected') || DOM.roomTierMenu.querySelector('[data-tier]');
+          if (selected) requestAnimationFrame(() => selected.focus());
+        }
+      });
+      DOM.roomTierMenu.querySelectorAll('[data-tier]').forEach(option => {
+        option.addEventListener('click', () => {
+          selectRoomType(option.dataset.tier);
+          closeTierMenu();
+          DOM.roomTierTrigger.focus();
+        });
+      });
+      DOM.roomTierMenu.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+        event.preventDefault();
+        const options = Array.from(DOM.roomTierMenu.querySelectorAll('[data-tier]'));
+        const current = Math.max(0, options.indexOf(document.activeElement));
+        const next = event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? options.length - 1
+            : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+        options[next].focus();
+      });
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.z-sb-tier-cell')) closeTierMenu();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !DOM.roomTierMenu.hidden) {
+          closeTierMenu();
+          DOM.roomTierTrigger.focus();
+        }
+      });
+    }
 
     document.querySelectorAll('[data-book-section]').forEach(link => link.addEventListener('click', () => {
       switchTab('viewBook', false);
@@ -1484,10 +1570,7 @@
       }, 2200));
     }));
     document.querySelectorAll('[data-category]').forEach(btn => btn.addEventListener('click', () => {
-      DOM.searchType.value = btn.dataset.category;
-      state.roomType = btn.dataset.category;
-      syncQuickFilterPills(state.roomType);
-      applyRoomFilters('filter');
+      selectRoomType(btn.dataset.category);
       DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       requestAnimationFrame(sweepRevealsInViewport);
     }));
@@ -1509,22 +1592,17 @@
       DOM.quickTypeFilters.querySelectorAll('.z-filter-pill').forEach(pill => {
         pill.addEventListener('click', function () {
           const type = this.dataset.type || '';
-          DOM.searchType.value = type;
-          state.roomType = type;
-          syncQuickFilterPills(type);
-          applyRoomFilters('filter');
+          selectRoomType(type);
         });
       });
     }
 
     const resetAll = () => {
-      DOM.searchType.value = '';
-      state.roomType = '';
+      syncRoomTier('');
       state.priceFilter = '';
       state.sort = 'recommended';
       document.getElementById('priceFilter').value = '';
       document.getElementById('sortRooms').value = 'recommended';
-      syncQuickFilterPills('');
       applyRoomFilters('filter');
     };
 
@@ -1533,9 +1611,7 @@
     if (DOM.emptySwitchToOneBtn) {
       DOM.emptySwitchToOneBtn.addEventListener('click', () => {
         setGuests(1);
-        DOM.searchType.value = 'Single';
-        state.roomType = 'Single';
-        syncQuickFilterPills('Single');
+        syncRoomTier('Single');
         performSearch();
       });
     }

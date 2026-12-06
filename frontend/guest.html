@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/guest.css?v=15" />
+  <link rel="stylesheet" href="css/guest.css?v=16" />
 </head>
 <body class="zayra-guest-body">
 
@@ -135,62 +135,92 @@
       <div class="z-container">
         <!-- Overlapping Elevated Horizontal Search Bar Card -->
         <div class="z-search-card" id="heroSearchCard">
-          <form id="searchForm" class="z-search-grid" novalidate>
-            <div class="z-field">
-              <label for="searchType">Room Category</label>
-              <select id="searchType" class="z-select">
-                <option value="">All Room Types</option>
-                <option value="Single">Single</option><option value="Double">Double</option>
-                <option value="Deluxe">Deluxe</option><option value="Suite">Suite</option>
+          <form id="searchForm" class="z-sb-grid" novalidate>
+            <div class="z-sb-cell z-sb-tier-cell">
+              <span class="z-sb-label">Room Tier</span>
+              <select id="searchType" class="z-sb-native-select" tabindex="-1" aria-hidden="true">
+                <option value="">All Suites &amp; Rooms</option>
+                <option value="Single">Single</option>
+                <option value="Double">Double</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
               </select>
+              <button type="button" id="roomTierTrigger" class="z-sb-tier-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="roomTierMenu">
+                <span class="z-sb-tier-val">All Suites &amp; Rooms</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <span class="z-sb-sub" id="roomTierSub">The Zayra · Main Wing</span>
+              <div class="z-sb-tier-menu" id="roomTierMenu" role="listbox" aria-label="Room tier" hidden>
+                <button type="button" class="z-sb-tier-option is-selected" role="option" aria-selected="true" data-tier="">
+                  <span><strong>All Suites &amp; Rooms</strong><small>The Zayra · Main Wing</small></span><span class="z-sb-tier-rate" data-tier-rate="">Live inventory</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </button>
+                <button type="button" class="z-sb-tier-option" role="option" aria-selected="false" data-tier="Single">
+                  <span><strong>Single</strong><small>Solo Executive · 1 Guest</small></span><span class="z-sb-tier-rate" data-tier-rate="Single">Live rate</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </button>
+                <button type="button" class="z-sb-tier-option" role="option" aria-selected="false" data-tier="Double">
+                  <span><strong>Double</strong><small>Classic Comfort · Up to 2</small></span><span class="z-sb-tier-rate" data-tier-rate="Double">Live rate</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </button>
+                <button type="button" class="z-sb-tier-option" role="option" aria-selected="false" data-tier="Deluxe">
+                  <span><strong>Deluxe</strong><small>Panoramic View · Up to 2</small></span><span class="z-sb-tier-rate" data-tier-rate="Deluxe">Live rate</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </button>
+                <button type="button" class="z-sb-tier-option" role="option" aria-selected="false" data-tier="Suite">
+                  <span><strong>Suite</strong><small>Royal Sanctuary · Up to 4</small></span><span class="z-sb-tier-rate" data-tier-rate="Suite">Live rate</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </button>
+              </div>
             </div>
-            <div class="z-field">
-              <label for="searchCheckIn">Check-In Date</label>
-              <input type="date" id="searchCheckIn" class="z-input" required />
-              <div class="z-date-roller-row">
-                <span class="z-date-roller-display" aria-hidden="true"><span id="checkInNumber" class="z-odo-viewport"><span class="z-odo-slot">--</span></span><span id="checkInMonth"></span></span>
-                <div class="z-date-steps">
-                  <button type="button" data-date-step="searchCheckIn" data-direction="-1" aria-label="Previous check-in day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-                  <button type="button" data-date-step="searchCheckIn" data-direction="1" aria-label="Next check-in day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+
+            <div class="z-sb-cell z-sb-date-cell">
+              <div class="z-sb-cell-head">
+                <span class="z-sb-label">Check-In</span>
+                <button type="button" class="z-sb-cal-btn" data-open-picker="checkInInput" aria-label="Choose check-in date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></button>
+              </div>
+              <input type="date" id="checkInInput" class="z-sb-date-input" required aria-label="Check-in date" />
+              <div class="z-sb-value-row">
+                <span class="z-sb-date-display" aria-hidden="true"><span id="checkInDay" class="z-sb-big-num z-odo-viewport"><span class="z-odo-slot">--</span></span><span id="checkInMonthYr" class="z-sb-month">---</span></span>
+                <div class="z-sb-steppers">
+                  <button type="button" data-date-step="checkInInput" data-direction="-1" aria-label="Previous check-in day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <button type="button" data-date-step="checkInInput" data-direction="1" aria-label="Next check-in day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
                 </div>
               </div>
-              <span class="z-field-hint" id="checkInDay"></span>
+              <span id="checkInWeekday" class="z-sb-sub">Monday</span>
+            </div>
+
+            <div class="z-sb-cell z-sb-date-cell">
+              <div class="z-sb-cell-head">
+                <span class="z-sb-label">Check-Out</span>
+                <span class="z-sb-nights-wrap">
+                  <span class="z-sb-nights-pill"><span id="nightsCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span> <span id="nightsUnit">Night</span></span>
+                  <button type="button" class="z-sb-cal-btn" data-open-picker="checkOutInput" aria-label="Choose check-out date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></button>
+                </span>
+              </div>
+              <input type="date" id="checkOutInput" class="z-sb-date-input" required aria-label="Check-out date" />
+              <div class="z-sb-value-row">
+                <span class="z-sb-date-display" aria-hidden="true"><span id="checkOutDay" class="z-sb-big-num z-odo-viewport"><span class="z-odo-slot">--</span></span><span id="checkOutMonthYr" class="z-sb-month">---</span></span>
+                <div class="z-sb-steppers">
+                  <button type="button" data-date-step="checkOutInput" data-direction="-1" aria-label="Previous check-out day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <button type="button" data-date-step="checkOutInput" data-direction="1" aria-label="Next check-out day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                </div>
+              </div>
+              <span id="checkOutWeekday" class="z-sb-sub">Tuesday</span>
+            </div>
+
+            <div class="z-sb-cell z-sb-guest-cell">
+              <span class="z-sb-label">Guests</span>
+              <input type="hidden" id="searchGuests" value="1" />
+              <div class="z-sb-value-row">
+                <span class="z-sb-guest-display"><span id="guestCount" class="z-sb-big-num z-odo-viewport" aria-hidden="true"><span class="z-odo-slot">1</span></span><span id="guestLabelWord" class="z-sb-month">Guest</span></span>
+                <div class="z-sb-steppers">
+                  <button type="button" id="guestDecBtn" aria-label="Remove one guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                  <button type="button" id="guestIncBtn" aria-label="Add one guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                </div>
+              </div>
+              <span id="guestTierSub" class="z-sb-sub">1 Room · Solo</span>
               <span id="dateStepStatus" class="z-visually-hidden" role="status" aria-live="polite"></span>
             </div>
 
-            <div class="z-field">
-              <label for="searchCheckOut">Check-Out Date</label>
-              <input type="date" id="searchCheckOut" class="z-input" required />
-              <div class="z-date-roller-row">
-                <span class="z-date-roller-display" aria-hidden="true"><span id="checkOutNumber" class="z-odo-viewport"><span class="z-odo-slot">--</span></span><span id="checkOutMonth"></span></span>
-                <div class="z-date-steps">
-                  <button type="button" data-date-step="searchCheckOut" data-direction="-1" aria-label="Previous check-out day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-                  <button type="button" data-date-step="searchCheckOut" data-direction="1" aria-label="Next check-out day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-                </div>
-              </div>
-              <span class="z-field-hint" id="checkOutDay"><span id="checkOutWeekday"></span> · <span id="nightsCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span> <span id="nightsUnit">night</span></span>
-            </div>
-
-            <div class="z-field z-guest-field">
-              <label for="guestPopoverBtn">Guests &amp; Rooms</label>
-              <input type="hidden" id="searchGuests" value="1" />
-              <button type="button" class="z-select z-guest-trigger" id="guestPopoverBtn" aria-expanded="false" aria-controls="guestPopover"><span id="guestBtnCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span> <span id="guestBtnUnit">Guest</span>, 1 Room</button>
-              <div id="guestPopover" class="z-guest-popover" hidden>
-                <div class="z-pop-row"><div><strong>Adults</strong><small>1–4 guests, 1 room</small></div><div class="z-step-controls"><button type="button" id="guestMinus" aria-label="Remove adult" disabled>−</button><span id="guestCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span><button type="button" id="guestPlus" aria-label="Add adult">+</button></div></div>
-                <strong>Travel purpose</strong>
-                <div class="z-pop-pills"><button type="button" class="active" data-purpose="Leisure" aria-pressed="true">Leisure</button><button type="button" data-purpose="Work" aria-pressed="false">Work</button></div>
-                <strong>Quick select</strong>
-                <div class="z-pop-pills"><button type="button" class="active" data-preset="1" aria-pressed="true">Solo</button><button type="button" data-preset="2" aria-pressed="false">Couple</button><button type="button" data-preset="4" aria-pressed="false">Family</button></div>
-                <button type="button" class="z-btn z-btn-primary" id="guestDone">Done</button>
-              </div>
-            </div>
-
-            <button type="submit" id="searchSubmitBtn" class="z-btn z-btn-primary z-mag-btn">
+            <button type="submit" id="searchSubmitBtn" class="z-btn z-btn-primary z-mag-btn z-sb-search-btn">
               <span class="z-mag-inner">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                 <span>SEARCH</span>
               </span>
             </button>
@@ -825,6 +855,6 @@
   </button>
 
   <script src="js/api.js?v=12"></script>
-  <script src="js/guest.js?v=15"></script>
+  <script src="js/guest.js?v=16"></script>
 </body>
 </html>

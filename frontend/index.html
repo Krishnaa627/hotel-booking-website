@@ -10,34 +10,53 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/opening.css?v=3">
-  <script defer src="/js/opening.js?v=3"></script>
+  <link rel="stylesheet" href="/css/opening.css?v=4">
+  <script defer src="/js/opening.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#main-content">Skip to story</a>
   <div class="curtain" aria-hidden="true">
     <div class="curtain-panel">
       <div class="curtain-content">
-        <div class="curtain-logo-wrap">
-          <span class="curtain-beam"></span>
-          <svg class="curtain-logo" viewBox="0 0 64 64" fill="none">
-            <path d="M13 17C21 9 35 15 50 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M16 21C25 14 38 19 50 12" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M50 12C41 26 26 30 14 51" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M48 16C39 32 27 36 16 52" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M9 33C16 32 21 26 29 27" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M55 31C47 30 42 36 34 35" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M14 51C26 44 39 51 51 45" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M17 47C28 41 39 46 49 43" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+        <div class="z-pre-lockup">
+          <div class="z-pre-emblem">
+            <svg class="curtain-logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="zayraMonoGoldPre" gradientUnits="userSpaceOnUse" x1="12" y1="16" x2="108" y2="104">
+                  <stop offset="0%" stop-color="#B45309"/>
+                  <stop offset="38%" stop-color="#F59E0B"/>
+                  <stop offset="70%" stop-color="#FDE68A"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+              <path class="z-pre-draw z-mono-main" d="M 18 28 C 42 14, 72 34, 102 22 L 18 96 C 48 84, 78 104, 102 90" stroke="url(#zayraMonoGoldPre)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="z-pre-draw z-mono-echo" d="M 24 41 C 46 29, 70 46, 92 37" stroke="#FEF3C7" stroke-width="2.1" stroke-linecap="round" opacity="0.76"/>
+              <path class="z-pre-draw z-mono-echo" d="M 28 83 C 50 74, 74 91, 96 79" stroke="#FEF3C7" stroke-width="2.1" stroke-linecap="round" opacity="0.76"/>
+              <path class="z-mono-sheen" d="M 18 28 C 42 14, 72 34, 102 22 L 18 96 C 48 84, 78 104, 102 90" stroke="#FFFBEB" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="z-pre-rule" aria-hidden="true"></div>
+          <div class="z-pre-title-mask"><strong class="z-pre-title">The Zayra</strong></div>
+          <div class="z-pre-sub-mask"><span class="z-pre-sub">HOTEL &amp; SUITES</span></div>
         </div>
-        <strong>The Zayra</strong><span class="curtain-submark">HOTEL &amp; SUITES</span>
       </div>
     </div>
   </div>
   <header class="nav">
     <a class="brand" href="#welcome" data-chapter="0" aria-label="The Zayra, welcome">
-      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M13 17C21 9 35 15 50 11M14 51C26 44 39 51 51 45" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 21C25 14 38 19 50 12M50 12C41 26 26 30 14 51" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="zayraMonoGoldNav" gradientUnits="userSpaceOnUse" x1="12" y1="16" x2="108" y2="104">
+            <stop offset="0%" stop-color="#B45309"/>
+            <stop offset="38%" stop-color="#F59E0B"/>
+            <stop offset="70%" stop-color="#FDE68A"/>
+            <stop offset="100%" stop-color="#D97706"/>
+          </linearGradient>
+        </defs>
+        <path class="z-mono-main" d="M 18 28 C 42 14, 72 34, 102 22 L 18 96 C 48 84, 78 104, 102 90" stroke="url(#zayraMonoGoldNav)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="z-mono-echo" d="M 24 41 C 46 29, 70 46, 92 37" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+        <path class="z-mono-echo" d="M 28 83 C 50 74, 74 91, 96 79" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+      </svg>
       <span><strong>The Zayra</strong><small>HOTEL &amp; SUITES</small></span>
     </a>
     <nav class="nav-links" aria-label="Explore the story"><a href="#welcome" data-chapter="0">Welcome</a><a href="#moments" data-chapter="1">Moments</a><a href="#rooms" data-chapter="2">Rooms</a><a href="#arrival" data-chapter="3">Your stay</a></nav>
@@ -73,6 +92,6 @@
       </div>
     </div>
   </main>
-  <footer class="footer"><div><strong>The Zayra</strong><p>Hotel &amp; Suites · Illustrative imagery</p></div><div class="footer-links"><a href="#welcome" data-chapter="0">Back to start</a><a href="/guest.html">Storefront</a><a href="/guest.html#manage">Manage booking</a><a href="/pages/terms.html">Terms</a><a href="/pages/privacy.html">Privacy</a><a href="/admin.html">Admin login</a></div></footer>
+  <footer class="footer"><div class="footer-brand"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="zayraMonoGoldFooter" gradientUnits="userSpaceOnUse" x1="12" y1="16" x2="108" y2="104"><stop offset="0%" stop-color="#B45309"/><stop offset="38%" stop-color="#F59E0B"/><stop offset="70%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path class="z-mono-main" d="M 18 28 C 42 14, 72 34, 102 22 L 18 96 C 48 84, 78 104, 102 90" stroke="url(#zayraMonoGoldFooter)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path class="z-mono-echo" d="M 24 41 C 46 29, 70 46, 92 37" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/><path class="z-mono-echo" d="M 28 83 C 50 74, 74 91, 96 79" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/></svg><div><strong>The Zayra</strong><p>Hotel &amp; Suites · Illustrative imagery</p></div></div><div class="footer-links"><a href="#welcome" data-chapter="0">Back to start</a><a href="/guest.html">Storefront</a><a href="/guest.html#manage">Manage booking</a><a href="/pages/terms.html">Terms</a><a href="/pages/privacy.html">Privacy</a><a href="/admin.html">Admin login</a></div></footer>
 </body>
 </html>

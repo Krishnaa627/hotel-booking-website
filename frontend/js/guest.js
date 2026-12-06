@@ -15,6 +15,9 @@
     guests: 2,
     roomType: '',
     availableRooms: [],
+    priceFilter: '',
+    sort: 'recommended',
+    searchSequence: 0,
     selectedRoom: null,
     pricing: { nights: 1, rate: 0, subtotal: 0, tax: 0, total: 0 },
     guestDetails: { fullName: '', email: '', phone: '', idProof: '' },
@@ -265,32 +268,34 @@
     state.checkIn = todayStr;
     state.checkOut = tomorrowStr;
 
+    updateDateHints();
     DOM.searchCheckIn.addEventListener('change', () => {
       const selectedIn = DOM.searchCheckIn.value;
       if (!selectedIn) return;
-      const nextDay = new Date(selectedIn);
+      const nextDay = new Date(`${selectedIn}T00:00:00`);
       nextDay.setDate(nextDay.getDate() + 1);
       const nextDayStr = formatDateIso(nextDay);
       DOM.searchCheckOut.min = nextDayStr;
       if (DOM.searchCheckOut.value <= selectedIn) {
         DOM.searchCheckOut.value = nextDayStr;
       }
-      state.checkIn = DOM.searchCheckIn.value;
-      state.checkOut = DOM.searchCheckOut.value;
+      updateDateHints();
     });
 
     DOM.searchCheckOut.addEventListener('change', () => {
-      state.checkOut = DOM.searchCheckOut.value;
-    });
-
-    DOM.searchGuests.addEventListener('change', () => {
-      state.guests = parseInt(DOM.searchGuests.value, 10) || 1;
+      updateDateHints();
     });
 
     DOM.searchType.addEventListener('change', () => {
-      state.roomType = DOM.searchType.value;
-      syncQuickFilterPills(state.roomType);
+      syncQuickFilterPills(DOM.searchType.value);
     });
+  }
+
+  function updateDateHints() {
+    const weekday = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long' }) : '';
+    document.getElementById('checkInDay').textContent = weekday(DOM.searchCheckIn.value);
+    const nights = calculateNights(DOM.searchCheckIn.value, DOM.searchCheckOut.value);
+    document.getElementById('checkOutDay').textContent = `${weekday(DOM.searchCheckOut.value)} · ${nights} night${nights === 1 ? '' : 's'}`;
   }
 
   function syncQuickFilterPills(selectedType) {
@@ -301,19 +306,19 @@
   }
 
   /* ── Tab Navigation ──────────────────────────────────────── */
-  function switchTab(targetViewId) {
+  function switchTab(targetViewId, updateHash = true) {
     if (targetViewId === 'viewBook') {
       DOM.tabBookBtn.classList.add('active');
       DOM.tabManageBtn.classList.remove('active');
       DOM.viewBook.classList.add('active');
       DOM.viewManage.classList.remove('active');
-      window.location.hash = 'book';
+      if (updateHash) window.location.hash = 'book';
     } else {
       DOM.tabManageBtn.classList.add('active');
       DOM.tabBookBtn.classList.remove('active');
       DOM.viewManage.classList.add('active');
       DOM.viewBook.classList.remove('active');
-      window.location.hash = 'manage';
+      if (updateHash) window.location.hash = 'manage';
       DOM.lookupCodeInput.focus();
     }
   }
@@ -348,34 +353,67 @@
     state.guests = parseInt(guests, 10) || 1;
     state.roomType = roomType;
     syncQuickFilterPills(roomType);
+    state.availableRooms = [];
+    DOM.roomsGrid.innerHTML = '';
+    DOM.emptyRoomsState.style.display = 'none';
+    DOM.resultsSummary.textContent = 'Checking availability…';
 
+    const sequence = ++state.searchSequence;
+    DOM.searchSubmitBtn = document.getElementById('searchSubmitBtn');
+    DOM.searchSubmitBtn.disabled = true;
     try {
       let url = `/api/rooms/available?check_in=${encodeURIComponent(checkIn)}&check_out=${encodeURIComponent(checkOut)}&guests=${encodeURIComponent(guests)}`;
-      if (roomType) {
-        url += `&type=${encodeURIComponent(roomType)}`;
-      }
 
       const res = await api.get(url);
-      const rooms = Array.isArray(res?.data) ? res.data : [];
+      if (sequence !== state.searchSequence) return;
+      if (!Array.isArray(res.data)) throw new Error('Invalid availability response.');
+      const rooms = res.data;
       state.availableRooms = rooms;
 
       const nights = calculateNights(checkIn, checkOut);
-      DOM.resultsCountPill.textContent = `${rooms.length} room${rooms.length === 1 ? '' : 's'}`;
       DOM.resultsSummary.textContent = `${formatHumanDate(checkIn)} – ${formatHumanDate(checkOut)} · ${nights} night${nights > 1 ? 's' : ''} · ${guests} guest${guests > 1 ? 's' : ''}`;
-
-      renderRoomsGrid(rooms);
-
-      if (rooms.length === 0) {
-        DOM.emptyRoomsState.style.display = 'block';
-        DOM.roomsGrid.style.display = 'none';
-      } else {
-        DOM.emptyRoomsState.style.display = 'none';
-        DOM.roomsGrid.style.display = 'grid';
-      }
+      updateCategories(rooms);
+      applyRoomFilters();
     } catch (err) {
+      if (sequence !== state.searchSequence) return;
       showAlert(DOM.searchAlert, err.message || 'Unable to check room availability.', true);
+      state.availableRooms = [];
+      DOM.resultsCountPill.textContent = 'Unavailable';
+      DOM.resultsSummary.textContent = 'Availability could not be loaded';
+      document.querySelectorAll('[data-category-info]').forEach(el => { el.textContent = 'Availability unavailable'; });
       renderRoomsGrid([]);
+      DOM.emptyRoomsState.style.display = 'none';
+    } finally {
+      if (sequence === state.searchSequence) DOM.searchSubmitBtn.disabled = false;
     }
+  }
+
+  function updateCategories(rooms) {
+    ['Single', 'Double', 'Deluxe', 'Suite'].forEach(type => {
+      const matches = rooms.filter(room => room.type === type);
+      const min = matches.length ? Math.min(...matches.map(room => Number(room.price_per_night))) : null;
+      const label = matches.length ? `From ${formatINR(min)} / night · ${matches.length} available` : 'No rooms available for this search';
+      document.querySelector(`[data-category-info="${type}"]`).textContent = label;
+      const option = DOM.searchType.querySelector(`option[value="${type}"]`);
+      option.textContent = matches.length ? `${type} · from ${formatINR(min)}` : type;
+    });
+  }
+
+  function applyRoomFilters() {
+    let rooms = state.availableRooms.filter(room => {
+      const price = Number(room.price_per_night);
+      return (!state.roomType || room.type === state.roomType) &&
+        (!state.priceFilter || (state.priceFilter === 'low' && price < 1500) ||
+          (state.priceFilter === 'mid' && price >= 1500 && price < 3500) ||
+          (state.priceFilter === 'high' && price >= 3500));
+    });
+    if (state.sort !== 'recommended') {
+      rooms = rooms.slice().sort((a, b) => (Number(a.price_per_night) - Number(b.price_per_night)) * (state.sort === 'asc' ? 1 : -1));
+    }
+    DOM.resultsCountPill.textContent = `${rooms.length} room${rooms.length === 1 ? '' : 's'}`;
+    renderRoomsGrid(rooms);
+    DOM.emptyRoomsState.style.display = rooms.length ? 'none' : 'block';
+    DOM.roomsGrid.style.display = rooms.length ? 'grid' : 'none';
   }
 
   function renderRoomsGrid(rooms) {
@@ -415,6 +453,7 @@
             </div>
 
             <p class="z-room-desc">${escapeHtml(room.description || 'Thoughtfully appointed room with crisp linens, private bath, and dedicated workspace.')}</p>
+            <p class="z-room-benefits">Free cancellation &gt;48h · Instant confirmation</p>
 
             <div class="z-amenity-row">
               <span class="z-amenity-chip">Free Wi-Fi</span>
@@ -424,6 +463,7 @@
 
             <div class="z-room-footer">
               <div class="z-price-block">
+                <span class="z-price-reference">Illustrative comparison: ${formatINR(price * 1.12)}</span>
                 <span class="z-price-num">${formattedPrice}</span>
                 <span class="z-price-sub">per night · excl. 12% GST</span>
               </div>
@@ -515,6 +555,7 @@
   function startCheckoutFlow() {
     closeModal(DOM.roomDetailsModal);
 
+    state.currentReservation = null;
     const room = state.selectedRoom;
     const pricing = state.pricing;
 
@@ -588,9 +629,7 @@
     DOM.step2RoomDates.textContent = `Room ${state.selectedRoom.room_number} · ${formatHumanDate(state.checkIn)} to ${formatHumanDate(state.checkOut)} (${state.pricing.nights} night${state.pricing.nights > 1 ? 's' : ''})`;
     DOM.step2TotalAmount.textContent = formatINR(state.pricing.total);
     DOM.cashAmountNotice.textContent = formatINR(state.pricing.total);
-    DOM.confirmPayBtnLabel.textContent = state.paymentMethod === 'cash'
-      ? 'Confirm Reservation (Pay at Desk)'
-      : `Confirm & Pay ${formatINR(state.pricing.total)}`;
+    DOM.confirmPayBtnLabel.textContent = 'Confirm Reservation (Demo)';
 
     goToStep(2);
   });
@@ -598,6 +637,12 @@
   DOM.step2BackBtn.addEventListener('click', () => goToStep(1));
 
   document.querySelectorAll('.z-pay-card').forEach(card => {
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
     card.addEventListener('click', function () {
       document.querySelectorAll('.z-pay-card').forEach(c => {
         c.classList.remove('selected');
@@ -613,9 +658,7 @@
       DOM.payDetailCard.style.display = method === 'card' ? 'block' : 'none';
       DOM.payDetailCash.style.display = method === 'cash' ? 'block' : 'none';
 
-      DOM.confirmPayBtnLabel.textContent = method === 'cash'
-        ? 'Confirm Reservation (Pay at Desk)'
-        : `Confirm & Pay ${formatINR(state.pricing.total)}`;
+      DOM.confirmPayBtnLabel.textContent = 'Confirm Reservation (Demo)';
     });
   });
 
@@ -637,8 +680,7 @@
         id_proof: state.guestDetails.idProof,
       };
 
-      const createRes = await api.post('/api/reservations', resPayload);
-      const resData = createRes.data;
+      const resData = state.currentReservation || (await api.post('/api/reservations', resPayload)).data;
       if (!resData || !resData.id) throw new Error('Could not create reservation record.');
 
       state.currentReservation = resData;
@@ -674,9 +716,9 @@
     DOM.receiptRoom.textContent = `Room ${room.room_number} (${room.type})`;
     DOM.receiptDates.textContent = `${formatHumanDate(state.checkIn)} to ${formatHumanDate(state.checkOut)}`;
     DOM.receiptNights.textContent = `${pricing.nights} night${pricing.nights > 1 ? 's' : ''} · ${state.guests} guest${state.guests > 1 ? 's' : ''}`;
-    DOM.receiptMethod.textContent = method === 'cash' ? 'Pay at Desk' : method.toUpperCase();
+    DOM.receiptMethod.textContent = method.toUpperCase();
     DOM.receiptTotal.textContent = formatINR(resData.total_amount || pricing.total);
-    DOM.receiptPaymentBadge.innerHTML = `<span class="z-dot"></span>${method === 'cash' ? 'Confirmed (Pay on arrival)' : 'Paid - Confirmed'}`;
+    DOM.receiptPaymentBadge.innerHTML = '<span class="z-dot"></span>Confirmed · payment recorded (demo)';
   }
 
   DOM.receiptCopyCodeBtn.addEventListener('click', () => {
@@ -684,11 +726,18 @@
     if (navigator.clipboard) {
       navigator.clipboard.writeText(code).then(() => {
         if (typeof showToast === 'function') showToast('Booking code copied!', false);
-      });
+      }).catch(() => showToast('Unable to copy the booking code. Please copy it manually.', true));
+    } else {
+      showToast('Unable to copy the booking code. Please copy it manually.', true);
     }
   });
 
-  DOM.receiptPrintBtn.addEventListener('click', () => window.print());
+  function printView(view) {
+    document.body.classList.add(view === 'receipt' ? 'z-print-receipt' : 'z-print-manage');
+    window.print();
+  }
+  window.addEventListener('afterprint', () => document.body.classList.remove('z-print-receipt', 'z-print-manage'));
+  DOM.receiptPrintBtn.addEventListener('click', () => printView('receipt'));
 
   DOM.receiptDoneBtn.addEventListener('click', () => {
     closeModal(DOM.checkoutModal);
@@ -760,8 +809,7 @@
       ? `Recorded: ${formatINR(paidSum || refundedSum)} (${payments[0].method ? payments[0].method.toUpperCase() : 'Card'})`
       : 'No payments recorded';
 
-    const checkInDate = new Date(b.check_in);
-    checkInDate.setHours(12, 0, 0, 0);
+    const checkInDate = new Date(`${String(b.check_in).split('T')[0]}T12:00:00`);
     const diffHours = (checkInDate - new Date()) / (1000 * 60 * 60);
 
     DOM.cancelPolicyBox.classList.remove('z-policy-emerald', 'z-policy-amber', 'z-policy-rose');
@@ -770,8 +818,8 @@
       DOM.cancelPolicyBox.classList.add('z-policy-rose');
       DOM.cancelBookingBtn.style.display = 'none';
       DOM.cancellationNote.textContent = 'This reservation has already been cancelled.';
-      DOM.cancelEligibilityText.textContent = 'Reservation Cancelled & Refunded';
-      DOM.cancelRefundEst.textContent = refundedSum > 0 ? `Refunded: ${formatINR(refundedSum)}` : 'Refund Processed';
+      DOM.cancelEligibilityText.textContent = 'Reservation cancelled';
+      DOM.cancelRefundEst.textContent = refundedSum > 0 ? 'Payment marked refunded; check cancellation confirmation for the amount' : 'No paid payment recorded';
     } else if (b.status === 'completed') {
       DOM.cancelPolicyBox.classList.add('z-policy-emerald');
       DOM.cancelBookingBtn.style.display = 'none';
@@ -779,25 +827,19 @@
       DOM.cancelEligibilityText.textContent = 'Completed Stay';
       DOM.cancelRefundEst.textContent = 'Not applicable';
     } else if (diffHours > 48) {
-      const est = paidSum > 0 ? paidSum : total;
+      const est = paidSum;
       DOM.cancelPolicyBox.classList.add('z-policy-emerald');
       DOM.cancelBookingBtn.style.display = 'inline-flex';
       DOM.cancellationNote.textContent = 'Eligible for free cancellation.';
       DOM.cancelEligibilityText.textContent = 'Eligible for 100% Full Refund (> 48h prior to check-in)';
       DOM.cancelRefundEst.textContent = `Estimated Refund: ${formatINR(est)}`;
-    } else if (diffHours > 0) {
-      const est = Math.round((paidSum > 0 ? paidSum : total) * 0.5 * 100) / 100;
+    } else {
+      const est = Math.round(paidSum * 0.5 * 100) / 100;
       DOM.cancelPolicyBox.classList.add('z-policy-amber');
       DOM.cancelBookingBtn.style.display = 'inline-flex';
       DOM.cancellationNote.textContent = 'Within 48 hours of check-in.';
       DOM.cancelEligibilityText.textContent = 'Eligible for 50% Partial Refund (<= 48h prior to check-in)';
       DOM.cancelRefundEst.textContent = `Estimated Refund: ${formatINR(est)}`;
-    } else {
-      DOM.cancelPolicyBox.classList.add('z-policy-rose');
-      DOM.cancelBookingBtn.style.display = 'inline-flex';
-      DOM.cancellationNote.textContent = 'Past standard check-in window.';
-      DOM.cancelEligibilityText.textContent = 'Past Check-in Date (50% / Non-refundable)';
-      DOM.cancelRefundEst.textContent = 'Estimated Refund: ₹0.00';
     }
   }
 
@@ -805,15 +847,13 @@
     const b = state.lookupReservation;
     if (!b) return;
 
-    const checkInDate = new Date(b.check_in);
-    checkInDate.setHours(12, 0, 0, 0);
+    const checkInDate = new Date(`${String(b.check_in).split('T')[0]}T12:00:00`);
     const diffHours = (checkInDate - new Date()) / (1000 * 60 * 60);
 
-    const total = Number(b.total_amount) || 0;
     const paidSum = (b.payments || [])
       .filter(p => p.status === 'paid')
       .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-    const baseAmount = paidSum > 0 ? paidSum : total;
+    const baseAmount = paidSum;
 
     const isFull = diffHours > 48;
     const tierText = isFull ? '100% Full Refund (> 48h before check-in)' : '50% Partial Refund (within 48h)';
@@ -856,7 +896,7 @@
     }
   });
 
-  DOM.detailPrintBtn.addEventListener('click', () => window.print());
+  DOM.detailPrintBtn.addEventListener('click', () => printView('manage'));
 
   /* ── Modal Helpers ───────────────────────────────────────── */
   function openModal(overlayEl) {
@@ -918,6 +958,60 @@
   /* ── Init ────────────────────────────────────────────────── */
   function init() {
     initDates();
+    const guestButton = document.getElementById('guestPopoverBtn');
+    const popover = document.getElementById('guestPopover');
+    const setGuests = count => {
+      DOM.searchGuests.value = String(Math.max(1, Math.min(4, count)));
+      document.getElementById('guestCount').textContent = DOM.searchGuests.value;
+      guestButton.textContent = `${DOM.searchGuests.value} Adult${DOM.searchGuests.value === '1' ? '' : 's'} · 1 Room`;
+      document.getElementById('guestMinus').disabled = DOM.searchGuests.value === '1';
+      document.getElementById('guestPlus').disabled = DOM.searchGuests.value === '4';
+    };
+    const closePopover = () => { popover.hidden = true; guestButton.setAttribute('aria-expanded', 'false'); };
+    guestButton.addEventListener('click', () => {
+      popover.hidden = !popover.hidden;
+      guestButton.setAttribute('aria-expanded', String(!popover.hidden));
+    });
+    document.getElementById('guestMinus').addEventListener('click', () => setGuests(Number(DOM.searchGuests.value) - 1));
+    document.getElementById('guestPlus').addEventListener('click', () => setGuests(Number(DOM.searchGuests.value) + 1));
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => setGuests(Number(btn.dataset.preset))));
+    document.querySelectorAll('[data-purpose]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-purpose]').forEach(item => {
+        item.classList.toggle('active', item === btn);
+        item.setAttribute('aria-pressed', String(item === btn));
+      });
+    }));
+    document.getElementById('guestDone').addEventListener('click', closePopover);
+    document.addEventListener('click', e => { if (!e.target.closest('.z-guest-field')) closePopover(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopover(); });
+    setGuests(2);
+
+    document.querySelectorAll('[data-book-section]').forEach(link => link.addEventListener('click', () => switchTab('viewBook', false)));
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#manage') switchTab('viewManage', false);
+      else if (location.hash === '#book' || location.hash.startsWith('#section-')) switchTab('viewBook', false);
+    });
+    document.querySelectorAll('[data-offer-filter]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-offer-filter]').forEach(item => item.classList.toggle('active', item === btn));
+      document.querySelectorAll('[data-offer]').forEach(card => { card.hidden = btn.dataset.offerFilter !== 'all' && card.dataset.offer !== btn.dataset.offerFilter; });
+    }));
+    document.querySelectorAll('[data-copy-code]').forEach(btn => btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyCode);
+        showToast('Offer code copied. Contact the desk to confirm any offer.', 'info');
+      } catch (err) {
+        showToast('Unable to copy the code. Please copy it manually.', true);
+      }
+    }));
+    document.querySelectorAll('[data-category]').forEach(btn => btn.addEventListener('click', () => {
+      DOM.searchType.value = btn.dataset.category;
+      state.roomType = btn.dataset.category;
+      syncQuickFilterPills(state.roomType);
+      applyRoomFilters();
+      DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }));
+    document.getElementById('priceFilter').addEventListener('change', e => { state.priceFilter = e.target.value; applyRoomFilters(); });
+    document.getElementById('sortRooms').addEventListener('change', e => { state.sort = e.target.value; applyRoomFilters(); });
 
     // First-appearance reveal for Available Accommodations toolbar
     if (DOM.resultsToolbar && !state.hasRevealedToolbar && !prefersReducedMotion()) {
@@ -930,7 +1024,7 @@
 
     DOM.searchForm.addEventListener('submit', e => {
       e.preventDefault();
-      performSearch();
+      performSearch().then(() => DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));
     });
 
     if (DOM.quickTypeFilters) {
@@ -940,19 +1034,20 @@
           DOM.searchType.value = type;
           state.roomType = type;
           syncQuickFilterPills(type);
-          performSearch();
+          applyRoomFilters();
         });
       });
     }
 
     const resetAll = () => {
-      initDates();
       DOM.searchType.value = '';
-      DOM.searchGuests.value = '2';
       state.roomType = '';
-      state.guests = 2;
+      state.priceFilter = '';
+      state.sort = 'recommended';
+      document.getElementById('priceFilter').value = '';
+      document.getElementById('sortRooms').value = 'recommended';
       syncQuickFilterPills('');
-      performSearch();
+      applyRoomFilters();
     };
 
     DOM.resetFiltersBtn.addEventListener('click', resetAll);
@@ -962,14 +1057,13 @@
     const codeParam = new URLSearchParams(window.location.search).get('code');
 
     if (hash === '#manage' || codeParam) {
-      switchTab('viewManage');
+      switchTab('viewManage', false);
       if (codeParam) {
         DOM.lookupCodeInput.value = codeParam;
         DOM.lookupForm.dispatchEvent(new Event('submit'));
       }
-    } else {
-      performSearch();
     }
+    performSearch();
   }
 
   if (document.readyState === 'loading') {

@@ -1668,12 +1668,6 @@ body.zayra-guest-body {
   .z-rooms-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .z-search-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .z-search-grid > button {
-    grid-column: 1 / -1;
-  }
   .z-glance-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1745,6 +1739,103 @@ body.zayra-guest-body {
   body.zayra-guest-body {
     background: #FFFFFF !important;
     color: #0F172A !important;
+  }
+
+  /* Storefront */
+  .z-header-inner { max-width: 1280px; }
+  .z-nav-tabs { background: transparent; border: 0; gap: 0; }
+  .z-nav-tab { padding: 8px 10px; font-size: .79rem; }
+  .z-desk-badge { color: #FCD77C; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+  .z-admin-outline-btn { border-radius: 999px; }
+  .z-hero { background: linear-gradient(135deg, #0F172A, #1E293B, #263552); padding: 72px 24px 120px; }
+  .z-hero-compact { padding: 44px 24px 72px; }
+  .z-hero-title { font-size: clamp(2.2rem, 4.5vw, 3.65rem); }
+  .z-hero-trust { display: none; }
+  .z-search-card { max-width: 1140px; margin: -64px auto 0; padding: 0; }
+  .z-search-grid { grid-template-columns: 1.15fr 1fr 1fr 1.15fr auto; gap: 0; align-items: stretch; }
+  .z-search-grid .z-field { padding: 20px 16px; border-right: 1px solid var(--z-border); }
+  .z-search-grid .z-input, .z-search-grid .z-select { border: 0; padding: 0; height: 36px; font-weight: 700; }
+  .z-search-grid .z-input:focus, .z-search-grid .z-select:focus { box-shadow: none; outline: 2px solid var(--z-indigo); outline-offset: 2px; }
+  .z-field-hint { color: var(--z-muted); font-size: .75rem; min-height: 1.2em; }
+  .z-search-grid > button { height: auto; border-radius: 0 13px 13px 0; padding: 0 30px; }
+  .z-guest-field { position: relative; }
+  .z-guest-trigger { cursor: pointer; text-align: left; }
+  .z-guest-popover { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 290px; background: #FFF; border: 1px solid var(--z-border); border-radius: 12px; box-shadow: var(--z-shadow-lg); padding: 18px; font-size: .85rem; }
+  .z-guest-popover[hidden], .z-offer-card[hidden] { display: none; }
+  .z-pop-row, .z-step-controls, .z-pop-pills { display: flex; align-items: center; gap: 8px; }
+  .z-pop-row { justify-content: space-between; margin-bottom: 16px; }
+  .z-pop-row small { display: block; color: var(--z-muted); }
+  .z-step-controls button, .z-pop-pills button { border: 1px solid var(--z-border); background: #FFF; border-radius: 8px; padding: 7px 10px; cursor: pointer; color: var(--z-ink); }
+  .z-step-controls button:disabled { opacity: .4; cursor: default; }
+  .z-pop-pills { margin: 8px 0 16px; }
+  .z-pop-pills button.active { border-color: var(--z-indigo); color: var(--z-indigo); background: var(--z-indigo-soft); }
+  .z-guest-popover > .z-btn { width: 100%; }
+  .z-benefit-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 30px; padding: 21px 0; color: var(--z-ink-sec); font-size: .8rem; font-weight: 700; }
+  .z-store-section { padding: 38px 0 18px; scroll-margin-top: 100px; }
+  .z-section-heading h2, .z-direct-section h2, .z-faq h2 { font: 700 clamp(1.7rem, 3vw, 2.2rem) var(--z-font-head); color: var(--z-ink); }
+  .z-section-heading p { color: var(--z-muted); font-size: .9rem; }
+  .z-kicker { color: var(--z-gold); font-size: .7rem; font-weight: 700; letter-spacing: .12em; }
+  .z-offer-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .z-offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .z-offer-card { background: #FFF; border: 1px solid var(--z-border); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--z-shadow-sm); }
+  .z-offer-card h3 { font: 700 1.2rem/1.35 var(--z-font-head); }
+  .z-offer-card p, .z-offer-card small { color: var(--z-muted); font-size: .8rem; }
+  .z-offer-card p { flex: 1; }
+  .z-offer-card a { color: var(--z-indigo); font-size: .85rem; font-weight: 700; }
+  .z-offer-code { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--z-subtle); border: 1px dashed #CBD5E1; border-radius: 8px; font-size: .8rem; }
+  .z-offer-code button { border: 0; background: none; color: var(--z-indigo); font-weight: 700; cursor: pointer; }
+  .z-category-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 30px; }
+  .z-category-card { min-height: 145px; padding: 18px; text-align: left; display: flex; flex-direction: column; justify-content: end; gap: 8px; color: #FFF; background: linear-gradient(145deg, #263552, #0F172A); border: 1px solid #334155; border-radius: 12px; cursor: pointer; }
+  .z-category-card:nth-child(2) { background: linear-gradient(145deg, #354860, #17243A); }
+  .z-category-card:nth-child(3) { background: linear-gradient(145deg, #584C3C, #1E293B); }
+  .z-category-card:nth-child(4) { background: linear-gradient(145deg, #675039, #172033); }
+  .z-category-card span { font: 700 1.1rem var(--z-font-head); }
+  .z-category-card small { color: #E2E8F0; }
+  .z-results-toolbar { scroll-margin-top: 100px; }
+  .z-quick-filters label { font-size: .75rem; color: var(--z-muted); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .z-quick-filters .z-select { width: auto; height: 34px; font-size: .78rem; }
+  .z-room-benefits { color: var(--z-emerald); font-size: .75rem; font-weight: 700; margin-bottom: 12px; }
+  .z-price-reference { color: var(--z-muted); font-size: .7rem; }
+  .z-direct-section { padding-bottom: 30px; }
+  .z-direct-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+  .z-direct-grid > div { background: #FFF; border: 1px solid var(--z-border); border-radius: 12px; padding: 20px; }
+  .z-direct-grid strong { font-size: .88rem; }
+  .z-direct-grid p, .z-faq p { color: var(--z-muted); font-size: .82rem; margin-top: 8px; }
+  .z-faq { max-width: 850px; margin: 0 auto 60px; }
+  .z-faq details { background: #FFF; border: 1px solid var(--z-border); border-radius: 10px; margin-top: 10px; padding: 16px 20px; }
+  .z-faq summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
+  .z-payment-disclaimer { color: var(--z-ink-sec); background: var(--z-amber-bg); border: 1px solid var(--z-amber-bd); border-radius: 8px; padding: 10px; margin: 8px 0 14px; font-size: .8rem; }
+  @media (max-width: 1100px) {
+    .z-header-inner { flex-wrap: wrap; }
+    .z-nav-tabs { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; }
+  }
+  @media (max-width: 960px) {
+    .z-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .z-search-grid > button { grid-column: 1 / -1; height: 52px; border-radius: 0 0 13px 13px; }
+    .z-category-grid, .z-direct-grid { grid-template-columns: repeat(2, 1fr); }
+    .z-offer-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .z-search-grid, .z-offer-grid, .z-category-grid, .z-direct-grid { grid-template-columns: 1fr; }
+    .z-search-grid .z-field { border-right: 0; border-bottom: 1px solid var(--z-border); padding: 12px 16px; }
+    .z-guest-popover { left: 0; right: auto; max-width: 100%; }
+    .z-header-inner { padding: 10px 16px; gap: 8px; }
+    .z-nav-tabs { justify-content: flex-start; }
+    .z-nav-tab { font-size: .72rem; padding: 7px; }
+    .z-desk-badge { display: none; }
+    .z-container { padding: 0 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  @media print {
+    .z-modal-overlay { display: none !important; }
+    .z-print-receipt #checkoutModal { display: block !important; }
+    .z-print-manage #viewManage { display: block !important; }
+    .z-print-manage .z-hero, .z-print-manage .z-lookup-card, .z-print-manage #lookupAlert,
+    .z-print-manage #cancelBookingBtn, .z-print-manage #detailPrintBtn { display: none !important; }
+    .z-print-manage .z-manage-card { margin: 0; box-shadow: none; max-width: none; }
   }
   .z-header,
   .z-footer,

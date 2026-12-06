@@ -13,14 +13,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/guest.css?v=7" />
+  <link rel="stylesheet" href="css/guest.css?v=9" />
 </head>
 <body class="zayra-guest-body">
 
   <!-- ── Sticky Midnight Sapphire Header ───────────────────── -->
   <header class="z-header">
     <div class="z-header-inner">
-      <a href="/guest.html" class="z-brand" title="The Zayra — Hotel & Suites">
+      <a href="/" class="z-brand" title="The Zayra — Hotel & Suites">
         <svg class="z-brand-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M13 17C21 9 35 15 50 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M16 21C25 14 38 19 50 12" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
@@ -48,24 +48,27 @@
           <span>Book a Stay</span>
         </button>
 
+        <a href="#section-offers" class="z-nav-tab" data-book-section>Exclusive Offers</a>
+        <a href="#section-rooms" class="z-nav-tab" data-book-section>Suites &amp; Rooms</a>
         <button type="button" class="z-nav-tab" id="tabManageBtn" data-target="viewManage">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <span>Manage / Cancel Booking</span>
+          <span>Manage Booking</span>
         </button>
       </nav>
 
       <div class="z-header-right">
-        <a href="/index.html" class="z-admin-outline-btn" title="Open Admin Portal">
+        <span class="z-desk-badge">24x7 Desk</span>
+        <a href="/admin.html" class="z-admin-outline-btn" title="Open Admin Portal">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1"/>
             <rect x="14" y="3" width="7" height="7" rx="1"/>
             <rect x="14" y="14" width="7" height="7" rx="1"/>
             <rect x="3" y="14" width="7" height="7" rx="1"/>
           </svg>
-          <span>Admin Portal</span>
+          <span>Admin Login</span>
         </a>
       </div>
     </div>
@@ -82,17 +85,15 @@
       <!-- Editorial Midnight Sapphire Hero -->
       <div class="z-hero">
         <svg class="z-hero-deco" viewBox="0 0 1440 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M-60 280 C 300 180, 720 340, 1500 140" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.16"/>
-          <path d="M-40 330 C 380 220, 820 360, 1500 200" stroke="#F8FAFC" stroke-width="1" stroke-opacity="0.08"/>
-          <path d="M120 40 C 460 120, 980 20, 1380 90" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.12"/>
+          <path d="M80 360V130L180 55L280 130V360M115 360V150L180 100L245 150V360M1160 360V130L1260 55L1360 130V360M1195 360V150L1260 100L1325 150V360M0 300H1440M0 320H1440" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.13"/>
         </svg>
 
         <div class="z-hero-inner">
-          <span class="z-hero-eyebrow">BOUTIQUE HOSPITALITY · INDIA</span>
-          <h1 id="heroBookTitle" class="z-hero-title">Experience Refined Comfort</h1>
-          <p class="z-hero-sub">Select your stay dates to explore thoughtfully appointed rooms, luxury suites, and transparent rates at The Zayra.</p>
+          <span class="z-hero-eyebrow">DIRECT BOOKING PRIVILEGE · LOWEST PRICE GUARANTEED</span>
+          <h1 id="heroBookTitle" class="z-hero-title">Same Luxury, Lowest Direct Price. Guaranteed.</h1>
+          <p class="z-hero-sub">Instant confirmation, 12% transparent GST, and 100% free cancellation more than 48 hours before check-in.</p>
 
-          <div class="z-trust-pills">
+          <div class="z-trust-pills z-hero-trust">
             <span class="z-trust-pill">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12"/>
@@ -121,36 +122,37 @@
         <div class="z-search-card">
           <form id="searchForm" class="z-search-grid" novalidate>
             <div class="z-field">
+              <label for="searchType">Room Category</label>
+              <select id="searchType" class="z-select">
+                <option value="">All Room Types</option>
+                <option value="Single">Single</option><option value="Double">Double</option>
+                <option value="Deluxe">Deluxe</option><option value="Suite">Suite</option>
+              </select>
+            </div>
+            <div class="z-field">
               <label for="searchCheckIn">Check-In Date</label>
               <input type="date" id="searchCheckIn" class="z-input" required />
+              <span class="z-field-hint" id="checkInDay"></span>
             </div>
 
             <div class="z-field">
               <label for="searchCheckOut">Check-Out Date</label>
               <input type="date" id="searchCheckOut" class="z-input" required />
+              <span class="z-field-hint" id="checkOutDay"></span>
             </div>
 
-            <div class="z-field">
-              <label for="searchGuests">Guests</label>
-              <select id="searchGuests" class="z-select">
-                <option value="1">1 Guest</option>
-                <option value="2" selected>2 Guests</option>
-                <option value="3">3 Guests</option>
-                <option value="4">4 Guests</option>
-                <option value="5">5 Guests</option>
-                <option value="6">6 Guests</option>
-              </select>
-            </div>
-
-            <div class="z-field">
-              <label for="searchType">Room Type</label>
-              <select id="searchType" class="z-select">
-                <option value="">All Room Types</option>
-                <option value="Single">Single</option>
-                <option value="Double">Double</option>
-                <option value="Deluxe">Deluxe</option>
-                <option value="Suite">Suite</option>
-              </select>
+            <div class="z-field z-guest-field">
+              <label for="guestPopoverBtn">Guests &amp; Rooms</label>
+              <input type="hidden" id="searchGuests" value="2" />
+              <button type="button" class="z-select z-guest-trigger" id="guestPopoverBtn" aria-expanded="false" aria-controls="guestPopover">2 Adults · 1 Room</button>
+              <div id="guestPopover" class="z-guest-popover" hidden>
+                <div class="z-pop-row"><div><strong>Adults</strong><small>1–4 guests, 1 room</small></div><div class="z-step-controls"><button type="button" id="guestMinus" aria-label="Remove adult">−</button><span id="guestCount">2</span><button type="button" id="guestPlus" aria-label="Add adult">+</button></div></div>
+                <strong>Travel purpose</strong>
+                <div class="z-pop-pills"><button type="button" class="active" data-purpose="Leisure" aria-pressed="true">Leisure</button><button type="button" data-purpose="Work" aria-pressed="false">Work</button></div>
+                <strong>Quick select</strong>
+                <div class="z-pop-pills"><button type="button" data-preset="1">Solo</button><button type="button" data-preset="2">Couple</button><button type="button" data-preset="4">Family</button></div>
+                <button type="button" class="z-btn z-btn-primary" id="guestDone">Done</button>
+              </div>
             </div>
 
             <button type="submit" id="searchSubmitBtn" class="z-btn z-btn-primary">
@@ -158,12 +160,33 @@
                 <circle cx="11" cy="11" r="8"/>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"/>
               </svg>
-              <span>Search Rooms</span>
+              <span>SEARCH</span>
             </button>
           </form>
         </div>
+        <div class="z-benefit-badges"><span>Lowest Direct Price Guarantee</span><span>Free 48h Cancellation</span><span>Zero Convenience Fees</span></div>
 
         <div id="searchAlert" style="display:none;"></div>
+
+        <section id="section-offers" class="z-store-section">
+          <div class="z-section-heading"><div><span class="z-kicker">A LITTLE MORE FOR YOUR STAY</span><h2>Exclusive Direct Offers</h2><p>Discover privileges for booking directly with The Zayra.</p></div></div>
+          <div class="z-offer-filters" aria-label="Filter offers"><button class="z-filter-pill active" data-offer-filter="all">All Offers</button><button class="z-filter-pill" data-offer-filter="first">First Stay</button><button class="z-filter-pill" data-offer-filter="weekend">Weekend</button><button class="z-filter-pill" data-offer-filter="flexible">Flexible</button></div>
+          <div class="z-offer-grid">
+            <article class="z-offer-card" data-offer="first"><span class="z-kicker">NEW USER PRIVILEGE</span><h3>Flat 10% Instant Privilege on Direct Suites</h3><p>For Deluxe &amp; Suite direct stays. Contact the desk to confirm eligibility; not applied at checkout.</p><div class="z-offer-code"><strong>ZAYRAFIRST</strong><button type="button" data-copy-code="ZAYRAFIRST">Copy code</button></div><small>Valid till 31 Dec 2026</small><a href="#section-rooms" data-book-section>View Rooms →</a></article>
+            <article class="z-offer-card" data-offer="weekend"><span class="z-kicker">WEEKEND GETAWAY</span><h3>Complimentary Breakfast &amp; Late 1 PM Check-Out</h3><p>Friday–Sunday direct bookings. Contact the desk to confirm availability; not applied at checkout.</p><div class="z-offer-code"><strong>ZAYRAWKND</strong><button type="button" data-copy-code="ZAYRAWKND">Copy code</button></div><small>Valid till 31 Dec 2026</small><a href="#section-rooms" data-book-section>View Rooms →</a></article>
+            <article class="z-offer-card" data-offer="flexible"><span class="z-kicker">ZERO RISK BOOKING</span><h3>100% Full Refund Guarantee (48h Policy)</h3><p>Full refund on paid amounts when cancelled more than 48 hours before check-in.</p><div class="z-offer-code"><strong>FLEX48</strong><button type="button" data-copy-code="FLEX48">Copy code</button></div><small>Always Active</small><a href="/pages/terms.html#sec-cancellation">Manage Policy →</a></article>
+          </div>
+        </section>
+
+        <section id="section-rooms" class="z-store-section">
+          <div class="z-section-heading"><div><span class="z-kicker">FIND YOUR PERFECT SPACE</span><h2>Suites &amp; Rooms</h2><p>Four distinctive ways to stay, all thoughtfully yours.</p></div></div>
+          <div class="z-category-grid">
+            <button type="button" class="z-category-card" data-category="Single"><span>Solo Executive · Single</span><small data-category-info="Single">Checking availability…</small></button>
+            <button type="button" class="z-category-card" data-category="Double"><span>Classic Comfort · Double</span><small data-category-info="Double">Checking availability…</small></button>
+            <button type="button" class="z-category-card" data-category="Deluxe"><span>Panoramic View · Deluxe</span><small data-category-info="Deluxe">Checking availability…</small></button>
+            <button type="button" class="z-category-card" data-category="Suite"><span>Royal Sanctuary · Suite</span><small data-category-info="Suite">Checking availability…</small></button>
+          </div>
+        </section>
 
         <!-- Available Accommodations Toolbar -->
         <div class="z-results-toolbar" id="resultsToolbar">
@@ -180,6 +203,8 @@
             <button type="button" class="z-filter-pill" data-type="Deluxe">Deluxe</button>
             <button type="button" class="z-filter-pill" data-type="Suite">Suite</button>
             <button type="button" class="z-btn z-btn-secondary z-btn-sm" id="resetFiltersBtn">Reset</button>
+            <label>Price <select id="priceFilter" class="z-select"><option value="">All prices</option><option value="low">Under ₹1,500</option><option value="mid">₹1,500–₹3,500</option><option value="high">₹3,500+</option></select></label>
+            <label>Sort <select id="sortRooms" class="z-select"><option value="recommended">Recommended</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option></select></label>
           </div>
         </div>
 
@@ -196,6 +221,17 @@
           <p>No rooms match your selected dates or filters. Try adjusting your dates or clearing the room type filter.</p>
           <button type="button" class="z-btn z-btn-secondary z-btn-sm" id="emptyStateResetBtn">Show All Available Rooms</button>
         </div>
+        <section class="z-store-section z-direct-section">
+          <span class="z-kicker">THE DIRECT ADVANTAGE</span><h2>Why Book Direct</h2>
+          <div class="z-direct-grid"><div><strong>Lowest Direct Price</strong><p>Book directly with The Zayra.</p></div><div><strong>48-Hour Free Cancellation</strong><p>100% refund more than 48 hours before check-in; 50% otherwise.</p></div><div><strong>Transparent 12% GST</strong><p>See your taxes before confirming.</p></div><div><strong>Instant Digital Receipt</strong><p>Keep and print your booking confirmation.</p></div></div>
+        </section>
+        <section class="z-store-section z-faq"><span class="z-kicker">GOOD TO KNOW</span><h2>Frequently Asked Questions</h2>
+          <details><summary>What are the check-in and check-out times?</summary><p>Check-in is at 12 PM and check-out is at 11 AM.</p></details>
+          <details><summary>What is the cancellation policy?</summary><p>Cancel more than 48 hours before check-in for a 100% refund of paid amounts; otherwise the refund is 50%.</p></details>
+          <details><summary>Which government IDs are accepted?</summary><p>Passport, PAN card, driving licence, voter ID and Aadhaar are accepted.</p></details>
+          <details><summary>Is GST included?</summary><p>12% GST is shown separately in the booking breakdown and receipt total.</p></details>
+          <details><summary>How can I manage my booking?</summary><p>Use your booking code in Manage Booking to look up or cancel a reservation. Contact the desk for modifications.</p></details>
+        </section>
       </div>
     </section>
 
@@ -270,7 +306,7 @@
             <div>
               <span class="z-info-label">Check-In</span>
               <div class="z-info-val" id="detailCheckIn">—</div>
-              <div class="z-info-sub">2:00 PM standard check-in</div>
+              <div class="z-info-sub">12:00 PM standard check-in</div>
             </div>
             <div>
               <span class="z-info-label">Check-Out</span>
@@ -503,6 +539,7 @@
           </div>
 
           <label class="z-form-label">Select Payment Method <span class="z-req">*</span></label>
+          <p class="z-payment-disclaimer">Payment selection is recorded for this demonstration; no payment gateway is connected. No card or UPI details are processed.</p>
           <div class="z-pay-grid">
             <div class="z-pay-card selected" data-method="upi" tabindex="0" role="button" aria-pressed="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -510,7 +547,7 @@
                 <line x1="12" y1="18" x2="12.01" y2="18"/>
               </svg>
               <span class="z-pay-title">UPI / QR</span>
-              <span class="z-pay-sub">Instant GPay / PhonePe</span>
+              <span class="z-pay-sub">Method selection only</span>
             </div>
 
             <div class="z-pay-card" data-method="card" tabindex="0" role="button" aria-pressed="false">
@@ -519,7 +556,7 @@
                 <line x1="2" y1="10" x2="22" y2="10"/>
               </svg>
               <span class="z-pay-title">Credit / Debit Card</span>
-              <span class="z-pay-sub">Visa / Mastercard / RuPay</span>
+              <span class="z-pay-sub">Method selection only</span>
             </div>
 
             <div class="z-pay-card" data-method="cash" tabindex="0" role="button" aria-pressed="false">
@@ -527,36 +564,17 @@
                 <rect x="2" y="6" width="20" height="12" rx="2"/>
                 <circle cx="12" cy="12" r="2"/>
               </svg>
-              <span class="z-pay-title">Cash at Desk</span>
-              <span class="z-pay-sub">Pay on arrival</span>
+              <span class="z-pay-title">Cash</span>
+              <span class="z-pay-sub">Recorded in demo</span>
             </div>
           </div>
 
-          <div id="payDetailUpi" class="z-pay-detail">
-            <label class="z-form-label" for="upiIdInput">UPI ID / VPA</label>
-            <input type="text" id="upiIdInput" class="z-input" placeholder="e.g. guest@okhdfcbank" value="guest@okhdfcbank" />
-          </div>
-
-          <div id="payDetailCard" class="z-pay-detail" style="display:none;">
-            <div class="z-form-grid-2">
-              <div class="z-form-full">
-                <label class="z-form-label" for="cardNumInput">Card Number</label>
-                <input type="text" id="cardNumInput" class="z-input" placeholder="4111 2222 3333 4444" maxlength="19" />
-              </div>
-              <div>
-                <label class="z-form-label" for="cardExpiryInput">Expiry</label>
-                <input type="text" id="cardExpiryInput" class="z-input" placeholder="MM/YY" maxlength="5" />
-              </div>
-              <div>
-                <label class="z-form-label" for="cardCvvInput">CVV</label>
-                <input type="password" id="cardCvvInput" class="z-input" placeholder="123" maxlength="4" />
-              </div>
-            </div>
-          </div>
+          <div id="payDetailUpi" class="z-pay-detail">UPI is recorded as the selected method only.</div>
+          <div id="payDetailCard" class="z-pay-detail" style="display:none;">Card is recorded as the selected method only.</div>
 
           <div id="payDetailCash" class="z-pay-detail" style="display:none;">
             <p style="font-size:0.875rem; color:var(--z-ink-sec);">
-              Your reservation will be confirmed immediately. Please carry valid photo ID and settle <strong id="cashAmountNotice">₹0.00</strong> at the front desk during check-in.
+              This demo records <strong id="cashAmountNotice">₹0.00</strong> as a cash payment when the reservation is confirmed. No money is collected online.
             </p>
           </div>
 
@@ -625,7 +643,7 @@
                     <td id="receiptMethod" style="text-transform:uppercase;">UPI</td>
                   </tr>
                   <tr>
-                    <td>Total Paid</td>
+                    <td>Total Recorded</td>
                     <td id="receiptTotal" style="font-family:var(--z-font-head); font-size:1.2rem; color:var(--z-indigo);">₹0.00</td>
                   </tr>
                 </tbody>
@@ -709,15 +727,16 @@
         <span>© 2026 The Zayra — Hotel &amp; Suites. All rights reserved.</span>
       </div>
       <nav class="z-footer-links" aria-label="Footer Links">
-        <a href="/guest.html">Guest Portal</a>
+        <a href="/#book">Book a Stay</a>
+        <a href="/#manage">Manage Booking</a>
         <a href="/pages/terms.html">Terms of Service</a>
         <a href="/pages/privacy.html">Privacy Policy</a>
-        <a href="/index.html">Admin Portal</a>
+        <a href="/admin.html">Admin Login</a>
       </nav>
     </div>
   </footer>
 
-  <script src="js/api.js?v=7"></script>
-  <script src="js/guest.js?v=7"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/guest.js?v=9"></script>
 </body>
 </html>

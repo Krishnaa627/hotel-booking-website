@@ -782,8 +782,16 @@ body.zayra-guest-body {
 .z-empty-state p {
   color: var(--z-muted);
   font-size: 0.9rem;
-  max-width: 440px;
-  margin: 0 auto 20px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.z-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 /* ── 7. Opaque Modals (NO backdrop-filter) ───────────────── */

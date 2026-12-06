@@ -12,7 +12,7 @@
   const state = {
     checkIn: '',
     checkOut: '',
-    guests: 2,
+    guests: 1,
     roomType: '',
     availableRooms: [],
     priceFilter: '',
@@ -49,6 +49,9 @@
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     roomsGrid: document.getElementById('roomsGrid'),
     emptyRoomsState: document.getElementById('emptyRoomsState'),
+    emptyStateTitle: document.getElementById('emptyStateTitle'),
+    emptyStateBody: document.getElementById('emptyStateBody'),
+    emptySwitchToOneBtn: document.getElementById('emptySwitchToOneBtn'),
     emptyStateResetBtn: document.getElementById('emptyStateResetBtn'),
 
     roomDetailsModal: document.getElementById('roomDetailsModal'),
@@ -146,6 +149,17 @@
   function formatINR(val) {
     const num = Number(val) || 0;
     return '₹' + num.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  function formatWholeRupee(amount) {
+    const val = Number(amount) || 0;
+    if (Number.isInteger(val) || Math.abs(val - Math.round(val)) < 0.001) {
+      return '₹' + Math.round(val).toLocaleString('en-IN');
+    }
+    return '₹' + val.toLocaleString('en-IN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -371,7 +385,8 @@
       state.availableRooms = rooms;
 
       const nights = calculateNights(checkIn, checkOut);
-      DOM.resultsSummary.textContent = `${formatHumanDate(checkIn)} – ${formatHumanDate(checkOut)} · ${nights} night${nights > 1 ? 's' : ''} · ${guests} guest${guests > 1 ? 's' : ''}`;
+      const guestsNum = parseInt(guests, 10) || 1;
+      DOM.resultsSummary.textContent = `${formatHumanDate(checkIn)} – ${formatHumanDate(checkOut)} · ${nights} night${nights > 1 ? 's' : ''} · ${guestsNum} guest${guestsNum > 1 ? 's' : ''}`;
       updateCategories(rooms);
       applyRoomFilters();
     } catch (err) {
@@ -392,17 +407,21 @@
     ['Single', 'Double', 'Deluxe', 'Suite'].forEach(type => {
       const matches = rooms.filter(room => room.type === type);
       const min = matches.length ? Math.min(...matches.map(room => Number(room.price_per_night))) : null;
-      const label = matches.length ? `From ${formatINR(min)} / night · ${matches.length} available` : 'No rooms available for this search';
+      const formattedMin = min !== null ? formatWholeRupee(min) : null;
+      const label = matches.length ? `From ${formattedMin} / night · ${matches.length} available` : 'No rooms available for this search';
       document.querySelector(`[data-category-info="${type}"]`).textContent = label;
       const option = DOM.searchType.querySelector(`option[value="${type}"]`);
-      option.textContent = matches.length ? `${type} · from ${formatINR(min)}` : type;
+      option.textContent = matches.length ? `${type} · from ${formattedMin}` : type;
     });
   }
 
   function applyRoomFilters() {
+    const activeGuests = parseInt(DOM.searchGuests.value, 10) || state.guests || 1;
     let rooms = state.availableRooms.filter(room => {
       const price = Number(room.price_per_night);
-      return (!state.roomType || room.type === state.roomType) &&
+      const capacity = Number(room.capacity) || 1;
+      return capacity >= activeGuests &&
+        (!state.roomType || room.type === state.roomType) &&
         (!state.priceFilter || (state.priceFilter === 'low' && price < 1500) ||
           (state.priceFilter === 'mid' && price >= 1500 && price < 3500) ||
           (state.priceFilter === 'high' && price >= 3500));
@@ -412,6 +431,20 @@
     }
     DOM.resultsCountPill.textContent = `${rooms.length} room${rooms.length === 1 ? '' : 's'}`;
     renderRoomsGrid(rooms);
+
+    const isSingleForGroup = rooms.length === 0 && state.roomType === 'Single' && activeGuests > 1;
+    if (DOM.emptyStateTitle && DOM.emptyStateBody && DOM.emptySwitchToOneBtn) {
+      if (isSingleForGroup) {
+        DOM.emptyStateTitle.textContent = 'Single Rooms Accommodate 1 Guest';
+        DOM.emptyStateBody.textContent = `Your current search is set to ${activeGuests} guests. Switch to 1 guest to view available Solo Executive rooms, or explore Double, Deluxe, and Suite options.`;
+        DOM.emptySwitchToOneBtn.style.display = 'inline-flex';
+      } else {
+        DOM.emptyStateTitle.textContent = 'No Rooms Available';
+        DOM.emptyStateBody.textContent = 'No rooms match your selected dates or filters. Try adjusting your dates or clearing the room type filter.';
+        DOM.emptySwitchToOneBtn.style.display = 'none';
+      }
+    }
+
     DOM.emptyRoomsState.style.display = rooms.length ? 'none' : 'block';
     DOM.roomsGrid.style.display = rooms.length ? 'grid' : 'none';
   }
@@ -961,11 +994,19 @@
     const guestButton = document.getElementById('guestPopoverBtn');
     const popover = document.getElementById('guestPopover');
     const setGuests = count => {
-      DOM.searchGuests.value = String(Math.max(1, Math.min(4, count)));
-      document.getElementById('guestCount').textContent = DOM.searchGuests.value;
-      guestButton.textContent = `${DOM.searchGuests.value} Adult${DOM.searchGuests.value === '1' ? '' : 's'} · 1 Room`;
-      document.getElementById('guestMinus').disabled = DOM.searchGuests.value === '1';
-      document.getElementById('guestPlus').disabled = DOM.searchGuests.value === '4';
+      const normalized = Math.max(1, Math.min(4, Number(count) || 1));
+      const val = String(normalized);
+      DOM.searchGuests.value = val;
+      state.guests = normalized;
+      document.getElementById('guestCount').textContent = val;
+      guestButton.textContent = `${val} Guest${normalized === 1 ? '' : 's'}, 1 Room`;
+      document.getElementById('guestMinus').disabled = normalized === 1;
+      document.getElementById('guestPlus').disabled = normalized === 4;
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        const isActive = Number(btn.dataset.preset) === normalized;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
     };
     const closePopover = () => { popover.hidden = true; guestButton.setAttribute('aria-expanded', 'false'); };
     guestButton.addEventListener('click', () => {
@@ -984,7 +1025,7 @@
     document.getElementById('guestDone').addEventListener('click', closePopover);
     document.addEventListener('click', e => { if (!e.target.closest('.z-guest-field')) closePopover(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopover(); });
-    setGuests(2);
+    setGuests(1);
 
     document.querySelectorAll('[data-book-section]').forEach(link => link.addEventListener('click', () => switchTab('viewBook', false)));
     window.addEventListener('hashchange', () => {
@@ -1055,6 +1096,15 @@
 
     DOM.resetFiltersBtn.addEventListener('click', resetAll);
     DOM.emptyStateResetBtn.addEventListener('click', resetAll);
+    if (DOM.emptySwitchToOneBtn) {
+      DOM.emptySwitchToOneBtn.addEventListener('click', () => {
+        setGuests(1);
+        DOM.searchType.value = 'Single';
+        state.roomType = 'Single';
+        syncQuickFilterPills('Single');
+        performSearch();
+      });
+    }
 
     const hash = window.location.hash;
     const codeParam = new URLSearchParams(window.location.search).get('code');

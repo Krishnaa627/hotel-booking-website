@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/guest.css?v=9" />
+  <link rel="stylesheet" href="css/guest.css?v=11" />
 </head>
 <body class="zayra-guest-body">
 
@@ -143,14 +143,14 @@
 
             <div class="z-field z-guest-field">
               <label for="guestPopoverBtn">Guests &amp; Rooms</label>
-              <input type="hidden" id="searchGuests" value="2" />
-              <button type="button" class="z-select z-guest-trigger" id="guestPopoverBtn" aria-expanded="false" aria-controls="guestPopover">2 Adults · 1 Room</button>
+              <input type="hidden" id="searchGuests" value="1" />
+              <button type="button" class="z-select z-guest-trigger" id="guestPopoverBtn" aria-expanded="false" aria-controls="guestPopover">1 Guest, 1 Room</button>
               <div id="guestPopover" class="z-guest-popover" hidden>
-                <div class="z-pop-row"><div><strong>Adults</strong><small>1–4 guests, 1 room</small></div><div class="z-step-controls"><button type="button" id="guestMinus" aria-label="Remove adult">−</button><span id="guestCount">2</span><button type="button" id="guestPlus" aria-label="Add adult">+</button></div></div>
+                <div class="z-pop-row"><div><strong>Adults</strong><small>1–4 guests, 1 room</small></div><div class="z-step-controls"><button type="button" id="guestMinus" aria-label="Remove adult" disabled>−</button><span id="guestCount">1</span><button type="button" id="guestPlus" aria-label="Add adult">+</button></div></div>
                 <strong>Travel purpose</strong>
                 <div class="z-pop-pills"><button type="button" class="active" data-purpose="Leisure" aria-pressed="true">Leisure</button><button type="button" data-purpose="Work" aria-pressed="false">Work</button></div>
                 <strong>Quick select</strong>
-                <div class="z-pop-pills"><button type="button" data-preset="1">Solo</button><button type="button" data-preset="2">Couple</button><button type="button" data-preset="4">Family</button></div>
+                <div class="z-pop-pills"><button type="button" class="active" data-preset="1" aria-pressed="true">Solo</button><button type="button" data-preset="2" aria-pressed="false">Couple</button><button type="button" data-preset="4" aria-pressed="false">Family</button></div>
                 <button type="button" class="z-btn z-btn-primary" id="guestDone">Done</button>
               </div>
             </div>
@@ -225,9 +225,12 @@
             <circle cx="12" cy="12" r="10"/>
             <line x1="8" y1="12" x2="16" y2="12"/>
           </svg>
-          <h3>No Rooms Available</h3>
-          <p>No rooms match your selected dates or filters. Try adjusting your dates or clearing the room type filter.</p>
-          <button type="button" class="z-btn z-btn-secondary z-btn-sm" id="emptyStateResetBtn">Show All Available Rooms</button>
+          <h3 id="emptyStateTitle">No Rooms Available</h3>
+          <p id="emptyStateBody">No rooms match your selected dates or filters. Try adjusting your dates or clearing the room type filter.</p>
+          <div class="z-empty-actions">
+            <button type="button" class="z-btn z-btn-primary z-btn-sm" id="emptySwitchToOneBtn" style="display:none;">Switch to 1 Guest</button>
+            <button type="button" class="z-btn z-btn-secondary z-btn-sm" id="emptyStateResetBtn">Show All Available Rooms</button>
+          </div>
         </div>
         <section class="sf-section sf-direct" aria-labelledby="directTitle">
           <div class="sf-direct-intro"><span class="sf-eyebrow">THE DIRECT ADVANTAGE</span><h2 class="sf-title" id="directTitle">Why Book Direct</h2><p class="sf-subtitle">A better stay starts here. Every detail is made clear, from the first click.</p></div>
@@ -752,7 +755,7 @@
     </div>
   </footer>
 
-  <script src="js/api.js?v=9"></script>
-  <script src="js/guest.js?v=9"></script>
+  <script src="js/api.js?v=11"></script>
+  <script src="js/guest.js?v=11"></script>
 </body>
 </html>

@@ -13,12 +13,15 @@ INSERT INTO admins (username, password_hash) VALUES
 ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash);
 
 
--- ── Rooms (12 rooms across all types) ────────────────────────
+-- ── Rooms (15 rooms across all types) ────────────────────────
 INSERT INTO rooms (room_number, type, price_per_night, capacity, status, description, image_url) VALUES
--- Single rooms (3)
+-- Single rooms (6)
 ('101', 'Single', 999.00,  1, 'available',    'Cozy single room with garden view and complimentary breakfast.',   'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600'),
 ('102', 'Single', 999.00,  1, 'available',    'Quiet single room on ground floor, ideal for solo travellers.',    'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600'),
 ('103', 'Single', 999.00,  1, 'maintenance',  'Single room - temporarily under renovation.',                       NULL),
+('104', 'Single', 1199.00, 1, 'available',    'Solo executive room with dedicated workstation and serene courtyard view.', 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600'),
+('105', 'Single', 1299.00, 1, 'available',    'Quiet-wing executive single featuring an ergonomic desk and high-speed Wi-Fi.', 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?w=600'),
+('106', 'Single', 1399.00, 1, 'available',    'Premium corner solo room with plush lounge chair and complimentary morning coffee.', 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=600'),
 -- Double rooms (3)
 ('201', 'Double', 1799.00, 2, 'available',    'Spacious double room with AC, smart TV and city view.',            'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=600'),
 ('202', 'Double', 1799.00, 2, 'available',    'Double room with king-size bed and work desk.',                    'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?w=600'),

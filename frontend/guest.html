@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/guest.css?v=11" />
+  <link rel="stylesheet" href="css/guest.css?v=12" />
 </head>
 <body class="zayra-guest-body">
 
@@ -84,13 +84,28 @@
 
       <!-- Editorial Midnight Sapphire Hero -->
       <div class="z-hero">
-        <svg class="z-hero-deco" viewBox="0 0 1440 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M80 360V130L180 55L280 130V360M115 360V150L180 100L245 150V360M1160 360V130L1260 55L1360 130V360M1195 360V150L1260 100L1325 150V360M0 300H1440M0 320H1440" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.13"/>
+        <svg class="z-hero-blueprint" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Brass drafting border frame & corner registration ticks -->
+          <rect class="z-draw-path" x="32" y="24" width="1376" height="472" rx="4" stroke="rgba(245, 158, 11, 0.20)" stroke-width="1"/>
+          <path class="z-draw-path" d="M18 42H46M32 28V56M1394 42H1422M1408 28V56M18 478H46M32 464V492M1394 478H1422M1408 464V492" stroke="rgba(245, 158, 11, 0.24)" stroke-width="1"/>
+          <!-- Architectural arched elevations -->
+          <path class="z-draw-path" d="M80 500V190C80 120 160 80 220 190V500" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>
+          <path class="z-draw-path" d="M115 500V220C115 168 185 168 185 220V500" stroke="rgba(245, 158, 11, 0.20)" stroke-width="1"/>
+          <path class="z-draw-path" d="M0 390H1440M0 416H1440" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>
+          <!-- Right-side geometric Wave-Z monogram watermark -->
+          <path class="z-draw-path" d="M1120 124C1162 84 1236 112 1316 92" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" stroke-linecap="round"/>
+          <path class="z-draw-path" d="M1134 146C1182 110 1252 134 1316 98" stroke="rgba(245, 158, 11, 0.24)" stroke-width="1.2" stroke-linecap="round"/>
+          <path class="z-draw-path" d="M1316 98C1268 172 1188 194 1124 304" stroke="rgba(245, 158, 11, 0.24)" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="z-draw-path" d="M1124 304C1190 268 1256 304 1322 274" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" stroke-linecap="round"/>
+          <circle class="z-draw-path" cx="1222" cy="202" r="142" stroke="rgba(245, 158, 11, 0.16)" stroke-width="1" stroke-dasharray="4 6"/>
         </svg>
 
         <div class="z-hero-inner">
           <span class="z-hero-eyebrow">DIRECT BOOKING PRIVILEGE · LOWEST PRICE GUARANTEED</span>
-          <h1 id="heroBookTitle" class="z-hero-title">Same Luxury, Lowest Direct Price. Guaranteed.</h1>
+          <h1 id="heroBookTitle" class="z-hero-title">
+            <span class="z-mask-line"><span class="z-mask-inner z-mask-inner--1">Same Luxury,</span></span>
+            <span class="z-mask-line"><span class="z-mask-inner z-mask-inner--2">Lowest Direct Price. Guaranteed.</span></span>
+          </h1>
           <p class="z-hero-sub">Instant confirmation, 12% transparent GST, and 100% free cancellation more than 48 hours before check-in.</p>
 
           <div class="z-trust-pills z-hero-trust">
@@ -119,7 +134,7 @@
 
       <div class="z-container">
         <!-- Overlapping Elevated Horizontal Search Bar Card -->
-        <div class="z-search-card">
+        <div class="z-search-card" id="heroSearchCard">
           <form id="searchForm" class="z-search-grid" novalidate>
             <div class="z-field">
               <label for="searchType">Room Category</label>
@@ -138,15 +153,15 @@
             <div class="z-field">
               <label for="searchCheckOut">Check-Out Date</label>
               <input type="date" id="searchCheckOut" class="z-input" required />
-              <span class="z-field-hint" id="checkOutDay"></span>
+              <span class="z-field-hint" id="checkOutDay"><span id="checkOutWeekday"></span> · <span id="nightsCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span> <span id="nightsUnit">night</span></span>
             </div>
 
             <div class="z-field z-guest-field">
               <label for="guestPopoverBtn">Guests &amp; Rooms</label>
               <input type="hidden" id="searchGuests" value="1" />
-              <button type="button" class="z-select z-guest-trigger" id="guestPopoverBtn" aria-expanded="false" aria-controls="guestPopover">1 Guest, 1 Room</button>
+              <button type="button" class="z-select z-guest-trigger" id="guestPopoverBtn" aria-expanded="false" aria-controls="guestPopover"><span id="guestBtnCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span> <span id="guestBtnUnit">Guest</span>, 1 Room</button>
               <div id="guestPopover" class="z-guest-popover" hidden>
-                <div class="z-pop-row"><div><strong>Adults</strong><small>1–4 guests, 1 room</small></div><div class="z-step-controls"><button type="button" id="guestMinus" aria-label="Remove adult" disabled>−</button><span id="guestCount">1</span><button type="button" id="guestPlus" aria-label="Add adult">+</button></div></div>
+                <div class="z-pop-row"><div><strong>Adults</strong><small>1–4 guests, 1 room</small></div><div class="z-step-controls"><button type="button" id="guestMinus" aria-label="Remove adult" disabled>−</button><span id="guestCount" class="z-odo-viewport"><span class="z-odo-slot">1</span></span><button type="button" id="guestPlus" aria-label="Add adult">+</button></div></div>
                 <strong>Travel purpose</strong>
                 <div class="z-pop-pills"><button type="button" class="active" data-purpose="Leisure" aria-pressed="true">Leisure</button><button type="button" data-purpose="Work" aria-pressed="false">Work</button></div>
                 <strong>Quick select</strong>
@@ -155,12 +170,14 @@
               </div>
             </div>
 
-            <button type="submit" id="searchSubmitBtn" class="z-btn z-btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <span>SEARCH</span>
+            <button type="submit" id="searchSubmitBtn" class="z-btn z-btn-primary z-mag-btn">
+              <span class="z-mag-inner">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>SEARCH</span>
+              </span>
             </button>
           </form>
         </div>
@@ -177,30 +194,30 @@
         <div id="searchAlert" style="display:none;"></div>
 
         <section id="section-offers" class="sf-section" aria-labelledby="offersTitle">
-          <div class="sf-section-head"><div><span class="sf-eyebrow">A LITTLE MORE FOR YOUR STAY</span><h2 class="sf-title" id="offersTitle">Exclusive Direct Offers</h2><p class="sf-subtitle">Discover privileges for booking directly with The Zayra.</p></div><span class="sf-section-index" aria-hidden="true">01</span></div>
+          <div class="sf-section-head z-reveal"><div><span class="sf-eyebrow">A LITTLE MORE FOR YOUR STAY</span><h2 class="sf-title" id="offersTitle">Exclusive Direct Offers</h2><p class="sf-subtitle">Discover privileges for booking directly with The Zayra.</p></div><span class="sf-section-index" aria-hidden="true">01</span></div>
           <div class="sf-offer-filters" aria-label="Filter offers"><button type="button" class="sf-offer-filter active" data-offer-filter="all" aria-pressed="true">All Offers</button><button type="button" class="sf-offer-filter" data-offer-filter="first" aria-pressed="false">First Stay</button><button type="button" class="sf-offer-filter" data-offer-filter="weekend" aria-pressed="false">Weekend</button><button type="button" class="sf-offer-filter" data-offer-filter="flexible" aria-pressed="false">Flexible</button></div>
           <div class="sf-offer-grid">
-            <article class="sf-ticket" data-offer="first"><div class="sf-ticket-main"><div class="sf-ticket-top"><span class="sf-ticket-label">NEW USER PRIVILEGE</span><span class="sf-ticket-number" aria-hidden="true">01</span></div><h3>Flat 10% Instant Privilege on Direct Suites</h3><p>For Deluxe &amp; Suite direct stays. Contact the desk to confirm eligibility; not applied at checkout.</p></div><div class="sf-ticket-bottom"><div class="sf-code"><span>OFFER CODE <strong>ZAYRAFIRST</strong></span><button type="button" data-copy-code="ZAYRAFIRST" aria-label="Copy ZAYRAFIRST offer code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy</button></div><div class="sf-ticket-foot"><small>Valid till 31 Dec 2026</small><a href="#section-rooms" data-book-section>View Rooms <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></div></article>
-            <article class="sf-ticket" data-offer="weekend"><div class="sf-ticket-main"><div class="sf-ticket-top"><span class="sf-ticket-label">WEEKEND GETAWAY</span><span class="sf-ticket-number" aria-hidden="true">02</span></div><h3>Complimentary Breakfast &amp; Late 1 PM Check-Out</h3><p>Friday–Sunday direct bookings. Contact the desk to confirm availability; not applied at checkout.</p></div><div class="sf-ticket-bottom"><div class="sf-code"><span>OFFER CODE <strong>ZAYRAWKND</strong></span><button type="button" data-copy-code="ZAYRAWKND" aria-label="Copy ZAYRAWKND offer code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy</button></div><div class="sf-ticket-foot"><small>Valid till 31 Dec 2026</small><a href="#section-rooms" data-book-section>View Rooms <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></div></article>
-            <article class="sf-ticket" data-offer="flexible"><div class="sf-ticket-main"><div class="sf-ticket-top"><span class="sf-ticket-label">ZERO RISK BOOKING</span><span class="sf-ticket-number" aria-hidden="true">03</span></div><h3>100% Full Refund Guarantee (48h Policy)</h3><p>Full refund on paid amounts when cancelled more than 48 hours before check-in.</p></div><div class="sf-ticket-bottom"><div class="sf-code"><span>OFFER CODE <strong>FLEX48</strong></span><button type="button" data-copy-code="FLEX48" aria-label="Copy FLEX48 offer code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy</button></div><div class="sf-ticket-foot"><small>Always Active</small><a href="/pages/terms.html#sec-cancellation">Manage Policy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></div></article>
+            <article class="sf-ticket z-reveal z-reveal--scale" style="--sr-delay: 0ms;" data-offer="first"><div class="sf-ticket-main"><div class="sf-ticket-top"><span class="sf-ticket-label">NEW USER PRIVILEGE</span><span class="sf-ticket-number" aria-hidden="true">01</span></div><h3>Flat 10% Instant Privilege on Direct Suites</h3><p>For Deluxe &amp; Suite direct stays. Contact the desk to confirm eligibility; not applied at checkout.</p></div><div class="sf-ticket-bottom"><span class="z-voucher-stamp" aria-hidden="true">COPIED · DIRECT</span><div class="sf-code"><span>OFFER CODE <strong>ZAYRAFIRST</strong></span><button type="button" data-copy-code="ZAYRAFIRST" aria-label="Copy ZAYRAFIRST offer code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button></div><div class="sf-ticket-foot"><small>Valid till 31 Dec 2026</small><a href="#section-rooms" data-book-section>View Rooms <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></div></article>
+            <article class="sf-ticket z-reveal z-reveal--scale" style="--sr-delay: 90ms;" data-offer="weekend"><div class="sf-ticket-main"><div class="sf-ticket-top"><span class="sf-ticket-label">WEEKEND GETAWAY</span><span class="sf-ticket-number" aria-hidden="true">02</span></div><h3>Complimentary Breakfast &amp; Late 1 PM Check-Out</h3><p>Friday–Sunday direct bookings. Contact the desk to confirm availability; not applied at checkout.</p></div><div class="sf-ticket-bottom"><span class="z-voucher-stamp" aria-hidden="true">COPIED · DIRECT</span><div class="sf-code"><span>OFFER CODE <strong>ZAYRAWKND</strong></span><button type="button" data-copy-code="ZAYRAWKND" aria-label="Copy ZAYRAWKND offer code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button></div><div class="sf-ticket-foot"><small>Valid till 31 Dec 2026</small><a href="#section-rooms" data-book-section>View Rooms <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></div></article>
+            <article class="sf-ticket z-reveal z-reveal--scale" style="--sr-delay: 180ms;" data-offer="flexible"><div class="sf-ticket-main"><div class="sf-ticket-top"><span class="sf-ticket-label">ZERO RISK BOOKING</span><span class="sf-ticket-number" aria-hidden="true">03</span></div><h3>100% Full Refund Guarantee (48h Policy)</h3><p>Full refund on paid amounts when cancelled more than 48 hours before check-in.</p></div><div class="sf-ticket-bottom"><span class="z-voucher-stamp" aria-hidden="true">COPIED · DIRECT</span><div class="sf-code"><span>OFFER CODE <strong>FLEX48</strong></span><button type="button" data-copy-code="FLEX48" aria-label="Copy FLEX48 offer code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button></div><div class="sf-ticket-foot"><small>Always Active</small><a href="/pages/terms.html#sec-cancellation">Manage Policy <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></div></article>
           </div>
         </section>
 
         <section id="section-rooms" class="sf-section" aria-labelledby="categoriesTitle">
-          <div class="sf-section-head"><div><span class="sf-eyebrow">FIND YOUR PERFECT SPACE</span><h2 class="sf-title" id="categoriesTitle">Suites &amp; Rooms</h2><p class="sf-subtitle">Four distinctive ways to stay, all thoughtfully yours.</p></div><span class="sf-section-index" aria-hidden="true">02</span></div>
+          <div class="sf-section-head z-reveal"><div><span class="sf-eyebrow">FIND YOUR PERFECT SPACE</span><h2 class="sf-title" id="categoriesTitle">Suites &amp; Rooms</h2><p class="sf-subtitle">Four distinctive ways to stay, all thoughtfully yours.</p></div><span class="sf-section-index" aria-hidden="true">02</span></div>
           <div class="sf-category-grid">
-            <button type="button" class="sf-category" data-category="Single"><span class="sf-category-index" aria-hidden="true">01</span><span class="sf-category-label">THE SOLO STAY</span><strong>Solo Executive <span>· Single</span></strong><small data-category-info="Single">Checking availability…</small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
-            <button type="button" class="sf-category" data-category="Double"><span class="sf-category-index" aria-hidden="true">02</span><span class="sf-category-label">ROOM FOR TWO</span><strong>Classic Comfort <span>· Double</span></strong><small data-category-info="Double">Checking availability…</small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
-            <button type="button" class="sf-category" data-category="Deluxe"><span class="sf-category-index" aria-hidden="true">03</span><span class="sf-category-label">A LITTLE MORE SPACE</span><strong>Panoramic View <span>· Deluxe</span></strong><small data-category-info="Deluxe">Checking availability…</small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
-            <button type="button" class="sf-category" data-category="Suite"><span class="sf-category-index" aria-hidden="true">04</span><span class="sf-category-label">THE SIGNATURE STAY</span><strong>Royal Sanctuary <span>· Suite</span></strong><small data-category-info="Suite">Checking availability…</small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
+            <button type="button" class="sf-category z-reveal" style="--sr-delay: 0ms;" data-category="Single"><span class="z-suite-lamplight" aria-hidden="true"></span><span class="sf-category-index" aria-hidden="true">01</span><span class="sf-category-label">THE SOLO STAY</span><strong>Solo Executive <span>· Single</span></strong><small data-category-info="Single"><span class="z-skel-bar z-skel-bar--dark z-suite-skel"></span></small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
+            <button type="button" class="sf-category z-reveal" style="--sr-delay: 75ms;" data-category="Double"><span class="z-suite-lamplight" aria-hidden="true"></span><span class="sf-category-index" aria-hidden="true">02</span><span class="sf-category-label">ROOM FOR TWO</span><strong>Classic Comfort <span>· Double</span></strong><small data-category-info="Double"><span class="z-skel-bar z-skel-bar--dark z-suite-skel"></span></small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
+            <button type="button" class="sf-category z-reveal" style="--sr-delay: 150ms;" data-category="Deluxe"><span class="z-suite-lamplight" aria-hidden="true"></span><span class="sf-category-index" aria-hidden="true">03</span><span class="sf-category-label">A LITTLE MORE SPACE</span><strong>Panoramic View <span>· Deluxe</span></strong><small data-category-info="Deluxe"><span class="z-skel-bar z-skel-bar--dark z-suite-skel"></span></small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
+            <button type="button" class="sf-category z-reveal" style="--sr-delay: 225ms;" data-category="Suite"><span class="z-suite-lamplight" aria-hidden="true"></span><span class="sf-category-index" aria-hidden="true">04</span><span class="sf-category-label">THE SIGNATURE STAY</span><strong>Royal Sanctuary <span>· Suite</span></strong><small data-category-info="Suite"><span class="z-skel-bar z-skel-bar--dark z-suite-skel"></span></small><span class="sf-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></button>
           </div>
         </section>
 
         <!-- Available Accommodations Toolbar -->
-        <div class="z-results-toolbar" id="resultsToolbar">
+        <div class="z-results-toolbar z-reveal" id="resultsToolbar">
           <div class="z-results-left">
             <h2 class="z-results-title">Available Accommodations</h2>
-            <span class="z-count-pill" id="resultsCountPill">0 rooms</span>
+            <span class="z-count-pill" id="resultsCountPill"><span id="resultsCountNum" class="z-odo-viewport"><span class="z-odo-slot">0</span></span> <span id="resultsCountUnit">rooms</span></span>
             <span class="z-summary-pill" id="resultsSummary">Select dates to check availability</span>
           </div>
 
@@ -232,23 +249,50 @@
             <button type="button" class="z-btn z-btn-secondary z-btn-sm" id="emptyStateResetBtn">Show All Available Rooms</button>
           </div>
         </div>
-        <section class="sf-section sf-direct" aria-labelledby="directTitle">
-          <div class="sf-direct-intro"><span class="sf-eyebrow">THE DIRECT ADVANTAGE</span><h2 class="sf-title" id="directTitle">Why Book Direct</h2><p class="sf-subtitle">A better stay starts here. Every detail is made clear, from the first click.</p></div>
+        <section class="sf-section sf-direct" id="advBand" aria-labelledby="directTitle">
+          <div class="sf-direct-intro z-reveal">
+            <div><span class="sf-eyebrow">THE DIRECT ADVANTAGE</span><h2 class="sf-title" id="directTitle">Why Book Direct</h2><p class="sf-subtitle">A better stay starts here. Every detail is made clear, from the first click.</p></div>
+            <span class="sf-section-index" aria-hidden="true">03</span>
+          </div>
+          <div class="z-adv-rail" aria-hidden="true">
+            <div class="z-adv-rail-fill" id="advRailFill"></div>
+            <span class="z-adv-rail-node" data-node-idx="0" style="left: 0%"></span>
+            <span class="z-adv-rail-node" data-node-idx="1" style="left: 25%"></span>
+            <span class="z-adv-rail-node" data-node-idx="2" style="left: 50%"></span>
+            <span class="z-adv-rail-node" data-node-idx="3" style="left: 75%"></span>
+          </div>
           <div class="sf-direct-grid">
-            <div class="sf-direct-item"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7v5c0 5 3.5 8 9 10 5.5-2 9-5 9-10V7l-9-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><strong>Lowest Direct Price</strong><p>Book directly with The Zayra.</p></div>
-            <div class="sf-direct-item"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><strong>48-Hour Free Cancellation</strong><p>100% refund more than 48 hours before check-in; 50% otherwise.</p></div>
-            <div class="sf-direct-item"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg></span><strong>Transparent 12% GST</strong><p>See your taxes before confirming.</p></div>
-            <div class="sf-direct-item"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h4"/></svg></span><strong>Instant Digital Receipt</strong><p>Keep and print your booking confirmation.</p></div>
+            <div class="sf-direct-item" data-adv-idx="0"><div class="sf-direct-top"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7v5c0 5 3.5 8 9 10 5.5-2 9-5 9-10V7l-9-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><span class="sf-direct-num" aria-hidden="true">01</span></div><strong>Lowest Direct Price</strong><p>Book directly with The Zayra.</p><span class="sf-direct-bar" aria-hidden="true"></span></div>
+            <div class="sf-direct-item" data-adv-idx="1"><div class="sf-direct-top"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="sf-direct-num" aria-hidden="true">02</span></div><strong>48-Hour Free Cancellation</strong><p>100% refund more than 48 hours before check-in; 50% otherwise.</p><span class="sf-direct-bar" aria-hidden="true"></span></div>
+            <div class="sf-direct-item" data-adv-idx="2"><div class="sf-direct-top"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="sf-direct-num" aria-hidden="true">03</span></div><strong>Transparent 12% GST</strong><p>See your taxes before confirming.</p><span class="sf-direct-bar" aria-hidden="true"></span></div>
+            <div class="sf-direct-item" data-adv-idx="3"><div class="sf-direct-top"><span class="sf-direct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h4"/></svg></span><span class="sf-direct-num" aria-hidden="true">04</span></div><strong>Instant Digital Receipt</strong><p>Keep and print your booking confirmation.</p><span class="sf-direct-bar" aria-hidden="true"></span></div>
           </div>
         </section>
         <section class="sf-section sf-faq" aria-labelledby="faqTitle">
-          <div class="sf-faq-intro"><span class="sf-eyebrow">GOOD TO KNOW</span><h2 class="sf-title" id="faqTitle">Frequently Asked Questions</h2><p class="sf-subtitle">A few helpful details before you arrive.</p><span class="sf-faq-mark" aria-hidden="true">?</span></div>
+          <div class="sf-faq-intro z-reveal z-reveal--left">
+            <span class="sf-eyebrow">GOOD TO KNOW</span>
+            <h2 class="sf-title" id="faqTitle">Frequently Asked Questions</h2>
+            <p class="sf-subtitle">A few helpful details before you arrive.</p>
+            <div class="z-concierge-card">
+              <div class="z-concierge-head">
+                <span class="z-concierge-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </span>
+                <div>
+                  <strong>24×7 Front Desk Concierge</strong>
+                  <small>Direct reservation &amp; stay assistance</small>
+                </div>
+              </div>
+              <a href="mailto:desk@thezayra.in" class="z-concierge-link">desk@thezayra.in</a>
+            </div>
+            <span class="sf-faq-mark" aria-hidden="true">?</span>
+          </div>
           <div class="sf-faq-list">
-            <details><summary><span>What are the check-in and check-out times?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Check-in is at 12 PM and check-out is at 11 AM.</p></details>
-            <details><summary><span>What is the cancellation policy?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Cancel more than 48 hours before check-in for a 100% refund of paid amounts; otherwise the refund is 50%.</p></details>
-            <details><summary><span>Which government IDs are accepted?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Passport, PAN card, driving licence, voter ID and Aadhaar are accepted.</p></details>
-            <details><summary><span>Is GST included?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>12% GST is shown separately in the booking breakdown and receipt total.</p></details>
-            <details><summary><span>How can I manage my booking?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Use your booking code in Manage Booking to look up or cancel a reservation. Contact the desk for modifications.</p></details>
+            <details class="z-reveal" style="--sr-delay: 0ms;"><summary><span>What are the check-in and check-out times?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Check-in is at 12 PM and check-out is at 11 AM.</p></details>
+            <details class="z-reveal" style="--sr-delay: 60ms;"><summary><span>What is the cancellation policy?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Cancel more than 48 hours before check-in for a 100% refund of paid amounts; otherwise the refund is 50%.</p></details>
+            <details class="z-reveal" style="--sr-delay: 120ms;"><summary><span>Which government IDs are accepted?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Passport, PAN card, driving licence, voter ID and Aadhaar are accepted.</p></details>
+            <details class="z-reveal" style="--sr-delay: 180ms;"><summary><span>Is GST included?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>12% GST is shown separately in the booking breakdown and receipt total.</p></details>
+            <details class="z-reveal" style="--sr-delay: 240ms;"><summary><span>How can I manage my booking?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Use your booking code in Manage Booking to look up or cancel a reservation. Contact the desk for modifications.</p></details>
           </div>
         </section>
       </div>
@@ -755,7 +799,17 @@
     </div>
   </footer>
 
-  <script src="js/api.js?v=11"></script>
-  <script src="js/guest.js?v=11"></script>
+  <button type="button" id="backToTopBtn" class="z-btt-btn" aria-label="Back to top">
+    <svg class="z-btt-ring" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="z-btt-track" cx="24" cy="24" r="21" fill="none" stroke-width="2" />
+      <circle class="z-btt-progress" id="bttRingProgress" cx="24" cy="24" r="21" fill="none" stroke-width="2.2" />
+    </svg>
+    <svg class="z-btt-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5" /><path d="M5 12l7-7 7 7" />
+    </svg>
+  </button>
+
+  <script src="js/api.js?v=12"></script>
+  <script src="js/guest.js?v=12"></script>
 </body>
 </html>

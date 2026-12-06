@@ -5,8 +5,16 @@
 (function () {
   'use strict';
 
-  const prefersReducedMotion = () =>
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const isFinePointer = Boolean(
+    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+
+  if (!prefersReducedMotion) {
+    document.documentElement.classList.add('js-anim-ready');
+  }
 
   /* ── State ───────────────────────────────────────────────── */
   const state = {
@@ -24,12 +32,18 @@
     paymentMethod: 'upi',
     currentReservation: null,
     lookupReservation: null,
-    hasRevealedToolbar: false,
-    hasRevealedGridOnce: false,
+    isInitialSearchDone: false,
+    lastGuestsCount: 1,
+    lastNightsCount: 1,
+    lastRoomsCount: null,
   };
 
   /* ── DOM Cache ───────────────────────────────────────────── */
   const DOM = {
+    headerEl: document.querySelector('.z-header'),
+    heroBlueprint: document.querySelector('.z-hero-blueprint'),
+    heroSearchCard: document.getElementById('heroSearchCard'),
+
     tabBookBtn: document.getElementById('tabBookBtn'),
     tabManageBtn: document.getElementById('tabManageBtn'),
     viewBook: document.getElementById('viewBook'),
@@ -40,10 +54,19 @@
     searchCheckOut: document.getElementById('searchCheckOut'),
     searchGuests: document.getElementById('searchGuests'),
     searchType: document.getElementById('searchType'),
+    searchSubmitBtn: document.getElementById('searchSubmitBtn'),
     searchAlert: document.getElementById('searchAlert'),
+    guestBtnCount: document.getElementById('guestBtnCount'),
+    guestBtnUnit: document.getElementById('guestBtnUnit'),
+    guestCount: document.getElementById('guestCount'),
+    checkOutWeekday: document.getElementById('checkOutWeekday'),
+    nightsCount: document.getElementById('nightsCount'),
+    nightsUnit: document.getElementById('nightsUnit'),
 
     resultsToolbar: document.getElementById('resultsToolbar'),
     resultsCountPill: document.getElementById('resultsCountPill'),
+    resultsCountNum: document.getElementById('resultsCountNum'),
+    resultsCountUnit: document.getElementById('resultsCountUnit'),
     resultsSummary: document.getElementById('resultsSummary'),
     quickTypeFilters: document.getElementById('quickTypeFilters'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
@@ -53,6 +76,11 @@
     emptyStateBody: document.getElementById('emptyStateBody'),
     emptySwitchToOneBtn: document.getElementById('emptySwitchToOneBtn'),
     emptyStateResetBtn: document.getElementById('emptyStateResetBtn'),
+
+    advBand: document.getElementById('advBand'),
+    advRailFill: document.getElementById('advRailFill'),
+    backToTopBtn: document.getElementById('backToTopBtn'),
+    bttRingProgress: document.getElementById('bttRingProgress'),
 
     roomDetailsModal: document.getElementById('roomDetailsModal'),
     roomModalTitle: document.getElementById('roomModalTitle'),
@@ -221,48 +249,274 @@
     `;
   }
 
-  /* ── First-Appearance IntersectionObserver Reveal ────────── */
-  function revealElement(el, delayMs = 0) {
+  /* ── Unified Motion Engine ───────────────────────────────── */
+  const revealObserver = (!prefersReducedMotion && typeof IntersectionObserver !== 'undefined')
+    ? new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          markElementRevealed(entry.target);
+          obs.unobserve(entry.target);
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' })
+    : null;
+
+  function markElementRevealed(el) {
     if (!el) return;
-    if (prefersReducedMotion()) {
-      el.classList.remove('reveal-pending', 'reveal-in');
-      el.style.transitionDelay = '';
-      return;
+    if (el.classList.contains('z-reveal') && !el.classList.contains('is-revealed')) {
+      el.classList.add('is-revealed');
+      if (el.classList.contains('sf-category')) {
+        setTimeout(() => {
+          el.style.setProperty('--sr-delay', '0ms');
+        }, 750);
+      }
     }
-
-    el.style.transitionDelay = delayMs ? `${delayMs}ms` : '';
-    requestAnimationFrame(() => {
-      el.classList.add('reveal-in');
-      el.classList.remove('reveal-pending');
-    });
-
-    const cleanupMs = 700 + delayMs;
-    setTimeout(() => {
-      el.classList.remove('reveal-in', 'reveal-pending');
-      el.style.transitionDelay = '';
-    }, cleanupMs);
+    if (el.classList.contains('sf-direct-item') && window.innerWidth <= 960) {
+      el.classList.add('is-ignited');
+    }
+    if (el.classList.contains('z-photo-pending')) {
+      el.classList.add('is-photo-revealed');
+      el.classList.remove('z-photo-pending');
+    }
   }
 
-  function setupRevealObserver(elements, isToolbar = false) {
-    if (!elements || !elements.length) return;
+  function observeReveal(el) {
+    if (!el) return;
+    if (prefersReducedMotion || !revealObserver) {
+      markElementRevealed(el);
+      return;
+    }
+    revealObserver.observe(el);
+  }
 
-    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
-      elements.forEach(el => el.classList.remove('reveal-pending', 'reveal-in'));
+  function sweepRevealsInViewport() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    document.querySelectorAll('.z-reveal:not(.is-revealed), .z-photo-pending').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.98 || rect.bottom < 0) {
+        markElementRevealed(el);
+        if (revealObserver) revealObserver.unobserve(el);
+      }
+    });
+  }
+
+  function rollOdometer(el, nextText, direction = 1) {
+    if (!el) return;
+    const nextStr = String(nextText);
+    const prevStr = el.dataset.odoVal;
+
+    if (prefersReducedMotion || prevStr === undefined || prevStr === nextStr) {
+      el.dataset.odoVal = nextStr;
+      const existing = el.querySelector('.z-odo-slot');
+      if (existing && el.children.length === 1) {
+        existing.textContent = nextStr;
+      } else {
+        el.innerHTML = `<span class="z-odo-slot">${escapeHtml(nextStr)}</span>`;
+      }
       return;
     }
 
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        const delay = Number(el.dataset.revealDelay || 0);
-        revealElement(el, delay);
-        obs.unobserve(el);
-        if (isToolbar) state.hasRevealedToolbar = true;
-      });
-    }, { threshold: 0.1 });
+    el.dataset.odoVal = nextStr;
+    el.querySelectorAll('.z-odo-exit').forEach(node => node.remove());
 
-    elements.forEach(el => observer.observe(el));
+    const currentSlot = el.querySelector('.z-odo-slot');
+    const enterStart = direction >= 0 ? 'translateY(105%)' : 'translateY(-105%)';
+    const exitEnd = direction >= 0 ? 'translateY(-105%)' : 'translateY(105%)';
+
+    const newSlot = document.createElement('span');
+    newSlot.className = 'z-odo-slot';
+    newSlot.textContent = nextStr;
+    newSlot.style.transform = enterStart;
+    newSlot.style.opacity = '0';
+    el.appendChild(newSlot);
+
+    if (currentSlot) {
+      currentSlot.classList.add('z-odo-exit');
+      currentSlot.setAttribute('aria-hidden', 'true');
+    }
+
+    void el.offsetWidth;
+    requestAnimationFrame(() => {
+      if (currentSlot) {
+        currentSlot.style.transform = exitEnd;
+        currentSlot.style.opacity = '0';
+        const removeOld = () => {
+          if (currentSlot.parentNode === el) currentSlot.remove();
+        };
+        currentSlot.addEventListener('transitionend', removeOld, { once: true });
+        setTimeout(removeOld, 320);
+      }
+      newSlot.style.transform = 'translateY(0)';
+      newSlot.style.opacity = '1';
+    });
+  }
+
+  function initHeroEntrance() {
+    if (!prefersReducedMotion && DOM.heroBlueprint) {
+      const paths = Array.from(DOM.heroBlueprint.querySelectorAll('.z-draw-path'));
+      paths.forEach(p => {
+        if (typeof p.getTotalLength !== 'function') return;
+        const len = Math.ceil(p.getTotalLength());
+        p.style.strokeDasharray = String(len);
+        p.style.strokeDashoffset = String(len);
+      });
+      DOM.heroBlueprint.getBoundingClientRect();
+      paths.forEach((p, idx) => {
+        if (typeof p.getTotalLength !== 'function') return;
+        p.style.transition = `stroke-dashoffset 1.05s var(--ease-editorial) ${idx * 60}ms`;
+        p.style.strokeDashoffset = '0';
+      });
+    }
+
+    if (!prefersReducedMotion && DOM.heroSearchCard) {
+      DOM.heroSearchCard.classList.add('z-search-entrance');
+      const clearEntrance = () => {
+        if (!DOM.heroSearchCard) return;
+        DOM.heroSearchCard.classList.remove('z-search-entrance');
+        DOM.heroSearchCard.style.willChange = 'auto';
+      };
+      DOM.heroSearchCard.addEventListener('animationend', clearEntrance, { once: true });
+      setTimeout(clearEntrance, 1000);
+    }
+  }
+
+  function initMagneticSearchBtn() {
+    const btn = DOM.searchSubmitBtn;
+    if (!btn || !isFinePointer || prefersReducedMotion) return;
+    const inner = btn.querySelector('.z-mag-inner');
+
+    btn.addEventListener('mousemove', e => {
+      if (btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width / 2)));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height / 2)));
+      btn.style.transition = 'transform 0.12s linear';
+      btn.style.transform = `translate3d(${(dx * 5).toFixed(2)}px, ${(dy * 4).toFixed(2)}px, 0)`;
+      if (inner) {
+        inner.style.transition = 'transform 0.12s linear';
+        inner.style.transform = `translate3d(${(dx * 2).toFixed(2)}px, ${(dy * 1.5).toFixed(2)}px, 0)`;
+      }
+    });
+
+    const resetMag = () => {
+      btn.style.transition = 'transform 0.42s var(--ease-spring)';
+      btn.style.transform = 'translate3d(0, 0, 0)';
+      if (inner) {
+        inner.style.transition = 'transform 0.42s var(--ease-spring)';
+        inner.style.transform = 'translate3d(0, 0, 0)';
+      }
+    };
+
+    btn.addEventListener('mouseleave', resetMag);
+    btn.addEventListener('blur', resetMag);
+  }
+
+  function initSuiteLamplight() {
+    const panels = document.querySelectorAll('.sf-category');
+    if (!panels.length || !isFinePointer || prefersReducedMotion) return;
+    panels.forEach(panel => {
+      panel.addEventListener('mousemove', e => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--spot-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+        panel.style.setProperty('--spot-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+      });
+    });
+  }
+
+  function updateScrollMotion() {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+
+    if (DOM.headerEl) {
+      DOM.headerEl.classList.toggle('is-scrolled', scrollY > 36);
+    }
+
+    if (DOM.backToTopBtn && DOM.bttRingProgress) {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
+      DOM.bttRingProgress.style.strokeDashoffset = (131.95 * (1 - pct)).toFixed(2);
+      DOM.backToTopBtn.classList.toggle('is-visible', scrollY > 380);
+    }
+
+    if (DOM.heroBlueprint && window.innerWidth > 960 && !prefersReducedMotion) {
+      const heroRect = DOM.heroBlueprint.parentElement
+        ? DOM.heroBlueprint.parentElement.getBoundingClientRect()
+        : null;
+      if (heroRect && heroRect.bottom > 0) {
+        const shift = Math.max(-12, Math.min(12, scrollY * 0.045));
+        DOM.heroBlueprint.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
+      }
+    } else if (DOM.heroBlueprint) {
+      DOM.heroBlueprint.style.transform = '';
+    }
+
+    if (DOM.advBand && DOM.advRailFill) {
+      const items = DOM.advBand.querySelectorAll('.sf-direct-item');
+      const nodes = DOM.advBand.querySelectorAll('.z-adv-rail-node');
+      if (prefersReducedMotion) {
+        DOM.advRailFill.style.transform = 'scaleX(1)';
+        items.forEach(item => item.classList.add('is-ignited'));
+        nodes.forEach(node => node.classList.add('is-ignited'));
+      } else if (window.innerWidth > 960) {
+        const rect = DOM.advBand.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const rawP = (vh * 0.86 - rect.top) / (vh * 0.56 + rect.height * 0.35);
+        const p = Math.min(1, Math.max(0, rawP));
+        DOM.advRailFill.style.transform = `scaleX(${p.toFixed(4)})`;
+        const thresholds = [0.12, 0.36, 0.60, 0.84];
+        items.forEach((item, i) => {
+          const on = p >= thresholds[i];
+          item.classList.toggle('is-ignited', on);
+          if (nodes[i]) nodes[i].classList.toggle('is-ignited', on);
+        });
+      }
+    }
+  }
+
+  function initMotionSubsystem() {
+    initHeroEntrance();
+    initMagneticSearchBtn();
+    initSuiteLamplight();
+
+    document.querySelectorAll('.z-reveal').forEach(observeReveal);
+    if (DOM.advBand && window.innerWidth <= 960) {
+      DOM.advBand.querySelectorAll('.sf-direct-item').forEach(observeReveal);
+    }
+
+    if (DOM.backToTopBtn) {
+      DOM.backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+    }
+
+    let scrollTicking = false;
+    let sweepTimer = null;
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          updateScrollMotion();
+          scrollTicking = false;
+        });
+      }
+      clearTimeout(sweepTimer);
+      sweepTimer = setTimeout(sweepRevealsInViewport, 150);
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      updateScrollMotion();
+      if (DOM.advBand && window.innerWidth <= 960) {
+        DOM.advBand.querySelectorAll('.sf-direct-item').forEach(observeReveal);
+      }
+      sweepRevealsInViewport();
+    }, { passive: true });
+
+    updateScrollMotion();
+    requestAnimationFrame(() => {
+      sweepRevealsInViewport();
+      updateScrollMotion();
+    });
   }
 
   /* ── Date Initialization ─────────────────────────────────── */
@@ -309,7 +563,15 @@
     const weekday = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long' }) : '';
     document.getElementById('checkInDay').textContent = weekday(DOM.searchCheckIn.value);
     const nights = calculateNights(DOM.searchCheckIn.value, DOM.searchCheckOut.value);
-    document.getElementById('checkOutDay').textContent = `${weekday(DOM.searchCheckOut.value)} · ${nights} night${nights === 1 ? '' : 's'}`;
+    if (DOM.checkOutWeekday && DOM.nightsCount && DOM.nightsUnit) {
+      DOM.checkOutWeekday.textContent = weekday(DOM.searchCheckOut.value);
+      const dir = nights < state.lastNightsCount ? -1 : 1;
+      rollOdometer(DOM.nightsCount, nights, dir);
+      DOM.nightsUnit.textContent = nights === 1 ? 'night' : 'nights';
+      state.lastNightsCount = nights;
+    } else {
+      document.getElementById('checkOutDay').textContent = `${weekday(DOM.searchCheckOut.value)} · ${nights} night${nights === 1 ? '' : 's'}`;
+    }
   }
 
   function syncQuickFilterPills(selectedType) {
@@ -321,20 +583,83 @@
 
   /* ── Tab Navigation ──────────────────────────────────────── */
   function switchTab(targetViewId, updateHash = true) {
-    if (targetViewId === 'viewBook') {
-      DOM.tabBookBtn.classList.add('active');
-      DOM.tabManageBtn.classList.remove('active');
-      DOM.viewBook.classList.add('active');
-      DOM.viewManage.classList.remove('active');
+    const isBook = targetViewId === 'viewBook';
+    DOM.tabBookBtn.classList.toggle('active', isBook);
+    DOM.tabManageBtn.classList.toggle('active', !isBook);
+    DOM.viewBook.classList.toggle('active', isBook);
+    DOM.viewManage.classList.toggle('active', !isBook);
+
+    const enteringView = isBook ? DOM.viewBook : DOM.viewManage;
+    if (enteringView && !prefersReducedMotion) {
+      enteringView.classList.remove('is-view-entering');
+      void enteringView.offsetWidth;
+      enteringView.classList.add('is-view-entering');
+    }
+
+    if (isBook) {
       if (updateHash) window.location.hash = 'book';
+      requestAnimationFrame(() => {
+        sweepRevealsInViewport();
+        updateScrollMotion();
+      });
     } else {
-      DOM.tabManageBtn.classList.add('active');
-      DOM.tabBookBtn.classList.remove('active');
-      DOM.viewManage.classList.add('active');
-      DOM.viewBook.classList.remove('active');
       if (updateHash) window.location.hash = 'manage';
       DOM.lookupCodeInput.focus();
     }
+  }
+
+  function updateResultsCountBadge(count, isUnavailable = false) {
+    if (!DOM.resultsCountPill) return;
+    if (isUnavailable) {
+      DOM.resultsCountPill.textContent = 'Unavailable';
+      DOM.resultsCountNum = null;
+      DOM.resultsCountUnit = null;
+      return;
+    }
+    if (!DOM.resultsCountNum || !DOM.resultsCountUnit) {
+      DOM.resultsCountPill.innerHTML = `<span id="resultsCountNum" class="z-odo-viewport"><span class="z-odo-slot">${escapeHtml(String(count))}</span></span> <span id="resultsCountUnit">${count === 1 ? 'room' : 'rooms'}</span>`;
+      DOM.resultsCountNum = document.getElementById('resultsCountNum');
+      DOM.resultsCountUnit = document.getElementById('resultsCountUnit');
+      DOM.resultsCountNum.dataset.odoVal = String(count);
+      state.lastRoomsCount = count;
+      return;
+    }
+    const dir = state.lastRoomsCount !== null && count < state.lastRoomsCount ? -1 : 1;
+    rollOdometer(DOM.resultsCountNum, count, dir);
+    DOM.resultsCountUnit.textContent = count === 1 ? 'room' : 'rooms';
+    state.lastRoomsCount = count;
+  }
+
+  function renderRoomSkeletons(count = 3) {
+    if (!DOM.roomsGrid) return;
+    const cards = [];
+    for (let i = 0; i < count; i++) {
+      cards.push(`
+        <article class="z-room-skel-card" aria-hidden="true">
+          <div class="z-skel-bar z-room-skel-media"></div>
+          <div class="z-room-skel-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div class="z-skel-bar" style="width:44%;height:20px;"></div>
+              <div class="z-skel-bar" style="width:24%;height:22px;"></div>
+            </div>
+            <div class="z-skel-bar" style="width:92%;height:13px;"></div>
+            <div class="z-skel-bar" style="width:68%;height:13px;"></div>
+            <div class="z-room-skel-pills">
+              <div class="z-skel-bar" style="width:64px;height:22px;"></div>
+              <div class="z-skel-bar" style="width:44px;height:22px;"></div>
+              <div class="z-skel-bar" style="width:68px;height:22px;"></div>
+            </div>
+            <div class="z-room-skel-foot">
+              <div class="z-skel-bar" style="width:36%;height:24px;"></div>
+              <div class="z-skel-bar" style="width:32%;height:34px;"></div>
+            </div>
+          </div>
+        </article>
+      `);
+    }
+    DOM.emptyRoomsState.style.display = 'none';
+    DOM.roomsGrid.style.display = 'grid';
+    DOM.roomsGrid.innerHTML = cards.join('');
   }
 
   /* ── Search & Rooms Grid ─────────────────────────────────── */
@@ -368,8 +693,12 @@
     state.roomType = roomType;
     syncQuickFilterPills(roomType);
     state.availableRooms = [];
-    DOM.roomsGrid.innerHTML = '';
-    DOM.emptyRoomsState.style.display = 'none';
+    renderRoomSkeletons(3);
+    if (!state.isInitialSearchDone) {
+      document.querySelectorAll('[data-category-info]').forEach(el => {
+        el.innerHTML = '<span class="z-skel-bar z-skel-bar--dark z-suite-skel"></span>';
+      });
+    }
     DOM.resultsSummary.textContent = 'Checking availability…';
 
     const sequence = ++state.searchSequence;
@@ -383,20 +712,22 @@
       if (!Array.isArray(res.data)) throw new Error('Invalid availability response.');
       const rooms = res.data;
       state.availableRooms = rooms;
+      state.isInitialSearchDone = true;
 
       const nights = calculateNights(checkIn, checkOut);
       const guestsNum = parseInt(guests, 10) || 1;
       DOM.resultsSummary.textContent = `${formatHumanDate(checkIn)} – ${formatHumanDate(checkOut)} · ${nights} night${nights > 1 ? 's' : ''} · ${guestsNum} guest${guestsNum > 1 ? 's' : ''}`;
       updateCategories(rooms);
-      applyRoomFilters();
+      applyRoomFilters('search');
     } catch (err) {
       if (sequence !== state.searchSequence) return;
+      state.isInitialSearchDone = true;
       showAlert(DOM.searchAlert, err.message || 'Unable to check room availability.', true);
       state.availableRooms = [];
-      DOM.resultsCountPill.textContent = 'Unavailable';
+      updateResultsCountBadge(0, true);
       DOM.resultsSummary.textContent = 'Availability could not be loaded';
       document.querySelectorAll('[data-category-info]').forEach(el => { el.textContent = 'Availability unavailable'; });
-      renderRoomsGrid([]);
+      renderRoomsGrid([], 'search');
       DOM.emptyRoomsState.style.display = 'none';
     } finally {
       if (sequence === state.searchSequence) DOM.searchSubmitBtn.disabled = false;
@@ -415,7 +746,7 @@
     });
   }
 
-  function applyRoomFilters() {
+  function applyRoomFilters(renderMode = 'filter') {
     const activeGuests = parseInt(DOM.searchGuests.value, 10) || state.guests || 1;
     let rooms = state.availableRooms.filter(room => {
       const price = Number(room.price_per_night);
@@ -429,8 +760,8 @@
     if (state.sort !== 'recommended') {
       rooms = rooms.slice().sort((a, b) => (Number(a.price_per_night) - Number(b.price_per_night)) * (state.sort === 'asc' ? 1 : -1));
     }
-    DOM.resultsCountPill.textContent = `${rooms.length} room${rooms.length === 1 ? '' : 's'}`;
-    renderRoomsGrid(rooms);
+    updateResultsCountBadge(rooms.length, false);
+    renderRoomsGrid(rooms, renderMode);
 
     const isSingleForGroup = rooms.length === 0 && state.roomType === 'Single' && activeGuests > 1;
     if (DOM.emptyStateTitle && DOM.emptyStateBody && DOM.emptySwitchToOneBtn) {
@@ -449,26 +780,33 @@
     DOM.roomsGrid.style.display = rooms.length ? 'grid' : 'none';
   }
 
-  function renderRoomsGrid(rooms) {
+  function renderRoomsGrid(rooms, mode = 'search') {
     if (!rooms || rooms.length === 0) {
       DOM.roomsGrid.innerHTML = '';
       return;
     }
 
-    const shouldRevealGrid = !state.hasRevealedGridOnce && !prefersReducedMotion();
+    const isFilterMode = mode === 'filter';
 
     const html = rooms.map((room, idx) => {
       const price = Number(room.price_per_night) || 0;
       const formattedPrice = '₹' + price.toLocaleString('en-IN');
-      const revealCls = shouldRevealGrid ? 'reveal-pending' : '';
-      const delay = shouldRevealGrid ? Math.min(idx * 75, 450) : 0;
+      const curtainDelay = prefersReducedMotion
+        ? 0
+        : (isFilterMode ? Math.min(idx * 45, 135) : Math.min(idx * 70, 210));
+      const cardClasses = [
+        'z-room-card',
+        prefersReducedMotion ? 'is-photo-revealed' : 'z-photo-pending',
+        (!prefersReducedMotion && isFilterMode) ? 'z-filter-rise' : '',
+      ].filter(Boolean).join(' ');
 
       return `
-        <article class="z-room-card ${revealCls}" data-room-id="${room.id}" data-reveal-delay="${delay}">
+        <article class="${cardClasses}" data-room-id="${room.id}" style="--curtain-delay: ${curtainDelay}ms;">
           <div class="z-room-media">
             ${room.image_url
-              ? `<img src="${escapeHtml(room.image_url)}" alt="Room ${escapeHtml(room.room_number)}" loading="lazy" />`
+              ? `<img src="${escapeHtml(room.image_url)}" alt="Room ${escapeHtml(room.room_number)}" loading="lazy" /><span class="z-photo-curtain" aria-hidden="true"></span>`
               : fallbackMediaMarkup(room.room_number)}
+            <span class="z-draft-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <span class="z-pill ${typePillClass(room.type)} z-badge-top-left">${escapeHtml(room.type)}</span>
             <span class="z-pill z-pill-emerald z-badge-top-right"><span class="z-dot"></span>Available</span>
           </div>
@@ -520,15 +858,25 @@
         const media = this.parentElement;
         if (media) {
           this.remove();
+          const curtain = media.querySelector('.z-photo-curtain');
+          if (curtain) curtain.remove();
           media.insertAdjacentHTML('afterbegin', fallbackMediaMarkup(room ? room.room_number : ''));
         }
       });
     });
 
-    // Attach card reveal observer only on first appearance
-    if (shouldRevealGrid) {
-      state.hasRevealedGridOnce = true;
-      setupRevealObserver(Array.from(DOM.roomsGrid.querySelectorAll('.z-room-card')));
+    const renderedCards = Array.from(DOM.roomsGrid.querySelectorAll('.z-room-card'));
+    if (!prefersReducedMotion) {
+      if (isFilterMode) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            renderedCards.forEach(markElementRevealed);
+          });
+        });
+      } else {
+        renderedCards.forEach(observeReveal);
+        requestAnimationFrame(() => sweepRevealsInViewport());
+      }
     }
 
     DOM.roomsGrid.querySelectorAll('.btn-book-room').forEach(btn => {
@@ -989,17 +1337,36 @@
   }
 
   /* ── Init ────────────────────────────────────────────────── */
+  const voucherStampTimers = new WeakMap();
+  const copyBtnTimers = new WeakMap();
+  const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy</span>';
+  const COPIED_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Copied</span>';
+
   function init() {
+    if (DOM.nightsCount) DOM.nightsCount.dataset.odoVal = '1';
+    if (DOM.guestBtnCount) DOM.guestBtnCount.dataset.odoVal = '1';
+    if (DOM.guestCount) DOM.guestCount.dataset.odoVal = '1';
+    if (DOM.resultsCountNum) DOM.resultsCountNum.dataset.odoVal = '0';
+
     initDates();
     const guestButton = document.getElementById('guestPopoverBtn');
     const popover = document.getElementById('guestPopover');
     const setGuests = count => {
       const normalized = Math.max(1, Math.min(4, Number(count) || 1));
       const val = String(normalized);
+      const dir = normalized < state.lastGuestsCount ? -1 : 1;
       DOM.searchGuests.value = val;
       state.guests = normalized;
-      document.getElementById('guestCount').textContent = val;
-      guestButton.textContent = `${val} Guest${normalized === 1 ? '' : 's'}, 1 Room`;
+      if (DOM.guestCount) {
+        rollOdometer(DOM.guestCount, val, dir);
+      }
+      if (DOM.guestBtnCount && DOM.guestBtnUnit) {
+        rollOdometer(DOM.guestBtnCount, val, dir);
+        DOM.guestBtnUnit.textContent = normalized === 1 ? 'Guest' : 'Guests';
+      } else {
+        guestButton.textContent = `${val} Guest${normalized === 1 ? '' : 's'}, 1 Room`;
+      }
+      state.lastGuestsCount = normalized;
       document.getElementById('guestMinus').disabled = normalized === 1;
       document.getElementById('guestPlus').disabled = normalized === 4;
       document.querySelectorAll('[data-preset]').forEach(btn => {
@@ -1027,10 +1394,14 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopover(); });
     setGuests(1);
 
-    document.querySelectorAll('[data-book-section]').forEach(link => link.addEventListener('click', () => switchTab('viewBook', false)));
+    document.querySelectorAll('[data-book-section]').forEach(link => link.addEventListener('click', () => {
+      switchTab('viewBook', false);
+      requestAnimationFrame(sweepRevealsInViewport);
+    }));
     window.addEventListener('hashchange', () => {
       if (location.hash === '#manage') switchTab('viewManage', false);
       else if (location.hash === '#book' || location.hash.startsWith('#section-')) switchTab('viewBook', false);
+      requestAnimationFrame(sweepRevealsInViewport);
     });
     document.querySelectorAll('[data-offer-filter]').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('[data-offer-filter]').forEach(item => {
@@ -1040,35 +1411,63 @@
       document.querySelectorAll('[data-offer]').forEach(card => { card.hidden = btn.dataset.offerFilter !== 'all' && card.dataset.offer !== btn.dataset.offerFilter; });
     }));
     document.querySelectorAll('[data-copy-code]').forEach(btn => btn.addEventListener('click', async () => {
+      const ticket = btn.closest('.sf-ticket');
+      const stub = btn.closest('.sf-ticket-bottom');
+      const stamp = stub ? stub.querySelector('.z-voucher-stamp') : null;
+
       try {
         await navigator.clipboard.writeText(btn.dataset.copyCode);
         showToast('Offer code copied. Contact the desk to confirm any offer.', 'info');
       } catch (err) {
-        showToast('Unable to copy the code. Please copy it manually.', true);
+        showToast('Offer code ready to apply. Contact the desk to confirm any offer.', 'info');
       }
+
+      if (stub && !prefersReducedMotion) {
+        stub.classList.remove('is-nudging');
+        void stub.offsetWidth;
+        stub.classList.add('is-nudging');
+      }
+
+      if (ticket && stamp) {
+        stamp.classList.add('is-stamped');
+        const prevTimer = voucherStampTimers.get(ticket);
+        if (prevTimer) clearTimeout(prevTimer);
+        voucherStampTimers.set(ticket, setTimeout(() => {
+          stamp.classList.remove('is-stamped');
+          voucherStampTimers.delete(ticket);
+        }, 2200));
+      }
+
+      btn.classList.add('is-copied');
+      btn.innerHTML = COPIED_ICON_SVG;
+      const prevBtnTimer = copyBtnTimers.get(btn);
+      if (prevBtnTimer) clearTimeout(prevBtnTimer);
+      copyBtnTimers.set(btn, setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.innerHTML = COPY_ICON_SVG;
+        copyBtnTimers.delete(btn);
+      }, 2200));
     }));
     document.querySelectorAll('[data-category]').forEach(btn => btn.addEventListener('click', () => {
       DOM.searchType.value = btn.dataset.category;
       state.roomType = btn.dataset.category;
       syncQuickFilterPills(state.roomType);
-      applyRoomFilters();
-      DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      applyRoomFilters('filter');
+      DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      requestAnimationFrame(sweepRevealsInViewport);
     }));
-    document.getElementById('priceFilter').addEventListener('change', e => { state.priceFilter = e.target.value; applyRoomFilters(); });
-    document.getElementById('sortRooms').addEventListener('change', e => { state.sort = e.target.value; applyRoomFilters(); });
-
-    // First-appearance reveal for Available Accommodations toolbar
-    if (DOM.resultsToolbar && !state.hasRevealedToolbar && !prefersReducedMotion()) {
-      DOM.resultsToolbar.classList.add('reveal-pending');
-      setupRevealObserver([DOM.resultsToolbar], true);
-    }
+    document.getElementById('priceFilter').addEventListener('change', e => { state.priceFilter = e.target.value; applyRoomFilters('filter'); });
+    document.getElementById('sortRooms').addEventListener('change', e => { state.sort = e.target.value; applyRoomFilters('filter'); });
 
     DOM.tabBookBtn.addEventListener('click', () => switchTab('viewBook'));
     DOM.tabManageBtn.addEventListener('click', () => switchTab('viewManage'));
 
     DOM.searchForm.addEventListener('submit', e => {
       e.preventDefault();
-      performSearch().then(() => DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));
+      performSearch().then(() => {
+        DOM.resultsToolbar.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        requestAnimationFrame(sweepRevealsInViewport);
+      });
     });
 
     if (DOM.quickTypeFilters) {
@@ -1078,7 +1477,7 @@
           DOM.searchType.value = type;
           state.roomType = type;
           syncQuickFilterPills(type);
-          applyRoomFilters();
+          applyRoomFilters('filter');
         });
       });
     }
@@ -1091,7 +1490,7 @@
       document.getElementById('priceFilter').value = '';
       document.getElementById('sortRooms').value = 'recommended';
       syncQuickFilterPills('');
-      applyRoomFilters();
+      applyRoomFilters('filter');
     };
 
     DOM.resetFiltersBtn.addEventListener('click', resetAll);
@@ -1116,6 +1515,8 @@
         DOM.lookupForm.dispatchEvent(new Event('submit'));
       }
     }
+
+    initMotionSubsystem();
     performSearch();
   }
 

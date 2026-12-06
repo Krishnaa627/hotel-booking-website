@@ -1,81 +1,76 @@
-(() => {
-  const root = document.documentElement;
-  const track = document.querySelector('.story-track');
-  const panels = Array.from(document.querySelectorAll('.story-panel'));
-  const chapterLinks = Array.from(document.querySelectorAll('[data-chapter]'));
-  const curtain = document.querySelector('.curtain');
-  const replay = document.querySelector('.replay');
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const stageSize = window.matchMedia('(min-width: 801px) and (min-height: 650px)');
-  let active = -1;
-  let frame = 0;
-  let curtainTimers = [];
-
-  function isInteractiveStage() {
-    return !motion.matches && stageSize.matches;
-  }
-
-  function setChapter(index) {
-    if (active === index) return;
-    active = index;
-    panels.forEach((panel, i) => { panel.hidden = i !== index; });
-    chapterLinks.forEach(link => {
-      if (Number(link.dataset.chapter) === index) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-  }
-
-  function updateStage() {
-    frame = 0;
-    if (!isInteractiveStage()) {
-      active = -1;
-      panels.forEach(panel => { panel.hidden = false; });
-      chapterLinks.forEach(link => link.removeAttribute('aria-current'));
-      return;
-    }
-    const distance = Math.max(1, track.offsetHeight - window.innerHeight);
-    const progress = Math.max(0, Math.min(1, -track.getBoundingClientRect().top / distance));
-    const next = Math.min(panels.length - 1, Math.floor(progress * panels.length));
-    if (next !== active && active >= 0 && panels[active].contains(document.activeElement)) return;
-    setChapter(next);
-  }
-
-  function scheduleUpdate() {
-    if (!frame) frame = requestAnimationFrame(updateStage);
-  }
-
-  function playCurtain() {
-    curtainTimers.forEach(clearTimeout);
-    curtainTimers = [];
-    if (motion.matches) {
-      curtain.classList.remove('is-visible', 'is-opening');
-      return;
-    }
-    curtain.classList.remove('is-opening');
-    curtain.classList.add('is-visible');
-    curtainTimers.push(setTimeout(() => {
-      curtain.classList.add('is-opening');
-      curtain.classList.remove('is-visible');
-    }, 650));
-    curtainTimers.push(setTimeout(() => curtain.classList.remove('is-opening'), 1600));
-  }
-
-  root.classList.add('js');
-  replay.hidden = false;
-  updateStage();
-  playCurtain();
-  window.addEventListener('scroll', scheduleUpdate, { passive: true });
-  window.addEventListener('resize', scheduleUpdate);
-  document.addEventListener('focusout', scheduleUpdate);
-  motion.addEventListener('change', () => { playCurtain(); scheduleUpdate(); });
-  stageSize.addEventListener('change', scheduleUpdate);
-  chapterLinks.forEach(link => link.addEventListener('click', event => {
-    if (!isInteractiveStage()) return;
-    event.preventDefault();
-    const index = Number(link.dataset.chapter);
-    const distance = track.offsetHeight - window.innerHeight;
-    const top = window.scrollY + track.getBoundingClientRect().top + distance * (index + 0.1) / panels.length;
-    window.scrollTo({ top, behavior: 'smooth' });
-  }));
-  replay.addEventListener('click', playCurtain);
-})();
+    (() => {
+      'use strict';
+      const root=document.documentElement,track=document.getElementById('track'),stage=document.getElementById('stage');
+      const scenes=[...document.querySelectorAll('.scene')],photos=[...document.querySelectorAll('.photo')],links=[...document.querySelectorAll('[data-chapter]')];
+      const motion=matchMedia('(prefers-reduced-motion: reduce)'),layout=matchMedia('(min-width: 701px) and (min-height: 580px)');
+      const scrub=document.getElementById('scrub'),number=document.getElementById('number'),label=document.getElementById('dock-label'),watermark=document.getElementById('watermark');
+      const curtain=document.querySelector('.curtain'),replay=document.getElementById('replay'),footerReplay=document.getElementById('footer-replay');
+      const names=['THE ZAYRA','MOMENTS','THE ROOMS','ARRIVAL'];
+      // Photo positions are percentages of the stage, interpolated continuously between scenes.
+      const poses=[
+        [[25,-14,1.12,-6,1],[39,8,.78,9,1],[18,26,.66,-10,1],[42,-29,.58,11,1]],
+        [[-35,-22,.68,-9,1],[35,-22,.68,8,1],[-34,22,.68,7,1],[34,22,.68,-8,1]],
+        [[-37,-10,.72,-13,1],[-25,27,.56,7,1],[37,-10,.72,13,1],[25,27,.56,-7,1]],
+        [[-46,-26,.65,-15,.35],[46,-26,.65,15,.35],[-44,27,.58,9,.35],[44,27,.58,-9,.35]]
+      ];
+      let active=-1,frame=0,timers=[];
+      const animated=()=>!motion.matches&&layout.matches;
+      const clamp=x=>Math.max(0,Math.min(1,x));
+      function playCurtain(){
+        timers.forEach(clearTimeout);timers=[];
+        curtain.classList.remove('is-closed','is-opening');
+        if(motion.matches)return;
+        curtain.classList.add('is-closed');
+        timers.push(setTimeout(()=>{curtain.classList.add('is-opening');curtain.classList.remove('is-closed')},650));
+        timers.push(setTimeout(()=>curtain.classList.remove('is-opening'),1700));
+      }
+      function show(index){
+        if(index===active)return;
+        const focusedScene=scenes.find(scene=>scene.contains(document.activeElement));
+        if(focusedScene&&focusedScene!==scenes[index])return;
+        active=index;
+        scenes.forEach((scene,i)=>{scene.hidden=i!==index});
+        links.forEach(link=>{if(Number(link.dataset.chapter)===index)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current')});
+        const n=String(index+1).padStart(2,'0');number.textContent=n;label.textContent=n+' / 04';watermark.textContent=names[index];
+        stage.classList.toggle('is-dark',index===3);
+      }
+      function update(){
+        frame=0;
+        if(!animated()){
+          active=-1;scenes.forEach(scene=>{scene.hidden=false});links.forEach(link=>link.removeAttribute('aria-current'));
+          stage.classList.remove('is-dark');stage.style.removeProperty('--dark');return;
+        }
+        const distance=Math.max(1,track.offsetHeight-window.innerHeight);
+        const p=clamp(-track.getBoundingClientRect().top/distance);
+        const progress=p*3,from=Math.floor(progress),to=Math.min(3,from+1),t=progress-from;
+        const ease=t*t*(3-2*t);
+        photos.forEach((photo,i)=>{
+          const a=poses[from][i],b=poses[to][i],v=a.map((x,j)=>x+(b[j]-x)*ease);
+          photo.style.setProperty('--x',(v[0]*window.innerWidth/100).toFixed(1)+'px');
+          photo.style.setProperty('--y',(v[1]*window.innerHeight/100).toFixed(1)+'px');
+          photo.style.setProperty('--s',v[2].toFixed(3));photo.style.setProperty('--r',v[3].toFixed(1)+'deg');photo.style.setProperty('--o',v[4].toFixed(2));
+        });
+        stage.style.setProperty('--dark',clamp((progress-2.55)/.45).toFixed(2));
+        stage.style.setProperty('--orbit',(0.15+Math.sin(p*Math.PI)*.65).toFixed(2));
+        scrub.value=String(Math.round(p*1000));
+        show(Math.min(3,Math.floor(progress+.5)));
+      }
+      function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+      function jump(p,behavior){
+        const distance=Math.max(1,track.offsetHeight-window.innerHeight);
+        window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+clamp(p)*distance,behavior});
+      }
+      root.classList.add('js');
+      footerReplay.hidden=false;
+      update();playCurtain();
+      window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('focusout',schedule);
+      motion.addEventListener('change',()=>{playCurtain();schedule()});layout.addEventListener('change',schedule);
+      links.forEach(link=>link.addEventListener('click',event=>{
+        if(!animated())return;
+        event.preventDefault();
+        if(scenes.some(scene=>scene.contains(document.activeElement)))stage.focus({preventScroll:true});
+        jump(Number(link.dataset.chapter)/3,'smooth');
+      }));
+      scrub.addEventListener('input',()=>jump(Number(scrub.value)/1000,'auto'));
+      [replay,footerReplay].forEach(button=>button.addEventListener('click',()=>{if(animated())jump(0,'auto');else window.scrollTo({top:0,behavior:'auto'});playCurtain()}));
+    })();

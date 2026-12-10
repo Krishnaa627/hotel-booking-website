@@ -2,6 +2,14 @@
 
 A full-stack hotel reservation and property management system built with a **Vanilla HTML5 / CSS3 / ES6+ JavaScript** frontend, a **Python Flask** JSON REST API backend, and a **MySQL** relational database, styled with a **Midnight Sapphire & Gold** hospitality design system.
 
+The project brings guest self-service booking and hotel staff operations into one application: guests can find rooms, reserve stays, and manage bookings, while administrators manage inventory, customers, payments, and refunds.
+
+## Screenshots
+
+| Welcome page | Guest booking portal | Admin sign-in |
+| --- | --- | --- |
+| ![The Zayra welcome page](docs/screenshots/welcome.png) | ![Guest room booking portal](docs/screenshots/guest-booking.png) | ![Admin sign-in page](docs/screenshots/admin-sign-in.png) |
+
 ---
 
 ## Architecture & Design System
@@ -61,6 +69,28 @@ A full-stack hotel reservation and property management system built with a **Van
 
 ---
 
+## Security
+
+The application includes several security safeguards:
+
+- Admin passwords are stored as Werkzeug password hashes; the login endpoint compares hashes rather than storing or returning passwords.
+- Admin-only API routes use an authentication decorator, and signed bearer tokens expire after seven days.
+- Database reads and writes use parameterized SQL values to keep user input separate from query text.
+- Session cookies are `HttpOnly` and `SameSite=Lax`; they use the `Secure` flag by default when debug mode is disabled.
+- Credentialed CORS requests are limited to the configured origins. The defaults are the local development origins.
+- Responses include browser security headers, and API responses are marked non-cacheable.
+
+### Before deployment
+
+- Replace the sample admin credentials (`admin` / `admin123`) with a strong, unique password. The seed script is for local demonstration and inserts this account.
+- Set a unique, long `FLASK_SECRET_KEY`; never use a development or example value.
+- Serve the app over HTTPS and keep `SESSION_COOKIE_SECURE=True` (the default with debug mode disabled).
+- Set `FLASK_DEBUG=False` and configure `CORS_ORIGINS` with only the exact trusted origins that need cross-origin access.
+- Use a dedicated MySQL account with only the privileges this app needs, and keep database credentials in the untracked `.env` file.
+- Do not use the sample customer, booking, or payment records with real personal or payment data.
+
+---
+
 ## Folder Structure
 
 ```text
@@ -68,7 +98,12 @@ Hotel Booking Website/
 ├── app.py                     # Root launcher (sets cwd to backend/ and runs backend/app.py)
 ├── requirements.txt           # Python dependencies
 ├── .env                       # Local environment variables (not committed)
+├── LICENSE                    # MIT License
 ├── README.md                  # Project documentation
+├── docs/
+│   └── screenshots/           # README product screenshots
+├── tests/
+│   └── test_security.py       # Flask security configuration tests
 ├── backend/
 │   ├── app.py                 # Flask app factory, static file serving, no-cache headers
 │   ├── config.py              # Environment & DB configuration
@@ -146,9 +181,13 @@ DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=hotel_booking
-FLASK_SECRET_KEY=change-this-secret-key-for-the-zayra
-FLASK_DEBUG=True
+FLASK_SECRET_KEY=<paste-a-generated-secret-here>
+FLASK_DEBUG=False
+SESSION_COOKIE_SECURE=False
+CORS_ORIGINS=http://localhost:5000,http://127.0.0.1:5000
 ```
+
+Generate a unique secret key with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and paste the output as `FLASK_SECRET_KEY`. Keep `SESSION_COOKIE_SECURE=False` only for local HTTP development; use `True` when serving the application over HTTPS. Debug mode is off by default, and a secret key is required when it is off.
 
 ### 4. Start the Application
 Run the root launcher from the project root:
@@ -220,3 +259,9 @@ The Flask server starts on **`http://localhost:5000`** with static asset caching
 | `GET` | `/api/payments/<id>` | Get single payment transaction details | Admin |
 | `POST` | `/api/payments` | Record a new payment against a reservation | Admin |
 | `POST` | `/api/payments/<id>/refund` | Issue a refund on a paid transaction | Admin |
+
+---
+
+## License
+
+This project is distributed under the [MIT License](LICENSE).

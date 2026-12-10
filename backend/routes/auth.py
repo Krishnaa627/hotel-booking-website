@@ -20,7 +20,8 @@ def login():
     if not admin or not check_password_hash(admin["password_hash"], password):
         return error_response("Invalid username or password", 401)
 
-    # Set session cookie and generate signed Bearer token
+    # Start a fresh session after authentication.
+    session.clear()
     session["admin_id"] = admin["id"]
     session["username"] = admin["username"]
     token = generate_token(admin["id"], admin["username"])

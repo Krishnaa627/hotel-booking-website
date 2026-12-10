@@ -21,14 +21,18 @@ def create_app():
     )
 
     app.secret_key = config.SECRET_KEY
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=config.SESSION_COOKIE_SECURE,
+    )
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
     # Use custom JSON provider to serialize dates and decimals cleanly
     app.json_provider_class = CustomJSONProvider
     app.json = CustomJSONProvider(app)
 
-    # Allow CORS with credentials for local testing
-    CORS(app, supports_credentials=True)
+    CORS(app, origins=config.CORS_ORIGINS, supports_credentials=True)
 
     @app.after_request
     def add_no_cache_headers(response):
@@ -37,10 +41,17 @@ def create_app():
         if (
             mimetype in ("text/html", "text/css", "application/javascript", "text/javascript")
             or path.endswith((".html", ".css", ".js"))
+            or path.startswith("/api/")
         ):
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
             response.headers["Pragma"] = "no-cache"
             response.headers["Expires"] = "0"
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), geolocation=(), microphone=()")
+        if request.is_secure:
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         return response
 
     # Register blueprints (each handles a section of /api/ routes)

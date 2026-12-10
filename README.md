@@ -6,9 +6,21 @@ The project brings guest self-service booking and hotel staff operations into on
 
 ## Screenshots
 
-| Welcome page | Guest booking portal | Admin sign-in |
+### Guest experience
+
+| Welcome page | Room search | Room catalog |
 | --- | --- | --- |
-| ![The Zayra welcome page](docs/screenshots/welcome.png) | ![Guest room booking portal](docs/screenshots/guest-booking.png) | ![Admin sign-in page](docs/screenshots/admin-sign-in.png) |
+| ![The Zayra welcome page](docs/screenshots/welcome-page.png) | ![Guest booking search](docs/screenshots/guest-booking-search.png) | ![Available rooms](docs/screenshots/room-catalog.png) |
+
+| Booking benefits & FAQ | Terms of service | Privacy policy |
+| --- | --- | --- |
+| ![Booking benefits and frequently asked questions](docs/screenshots/booking-benefits-faq.png) | ![Terms of service](docs/screenshots/terms-of-service.png) | ![Privacy policy](docs/screenshots/privacy-policy.png) |
+
+### Admin portal
+
+| Dashboard | Payment analytics |
+| --- | --- |
+| ![Admin dashboard](docs/screenshots/admin-dashboard.png) | ![Payment analytics](docs/screenshots/payments-analytics.png) |
 
 ---
 
